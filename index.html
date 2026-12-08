@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pranata Mangsa & Literasi Sains SMA | Media Pembelajaran Interaktif</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Cinzel Decorative for Javanese/Astronomical elegance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Three.js for 3D Solar Calendar Visualization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Cinzel"', 'serif'],
+                    },
+                    colors: {
+                        batik: {
+                            dark: '#0B1120',      // Deep Night Sky
+                            navy: '#131C31',      // Cosmic Slate
+                            gold: '#D97706',      // Sogan Amber Gold
+                            amber: '#F59E0B',     // Bright Surya Gold
+                            emerald: '#10B981',   // Agrarian Green
+                            terracotta: '#C2410C' // Earthy Clay
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 60s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & Subtle Batik Kawung Geometric Background Pattern */
+        body {
+            background-color: #0B1120;
+            color: #F8FAFC;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(217, 119, 6, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.08), transparent 25%);
+        }
+
+        .kawung-pattern {
+            background-image: radial-gradient(rgba(245, 158, 11, 0.12) 1.5px, transparent 1.5px), radial-gradient(rgba(245, 158, 11, 0.08) 1.5px, #0B1120 1.5px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+        }
+
+        .glass-card {
+            background: rgba(19, 28, 49, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(245, 158, 11, 0.22);
+        }
+
+        .glass-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 158, 11, 0.55);
+            box-shadow: 0 12px 30px -10px rgba(245, 158, 11, 0.25);
+        }
+
+        /* Active Nav Pill */
+        .nav-pill.active {
+            background: linear-gradient(135deg, #F59E0B, #EA580C);
+            color: #0B1120;
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+        }
+
+        /* Wheel SVG Segment Hover & Active Transitions */
+        .mangsa-slice {
+            cursor: pointer;
+            transition: all 0.25s ease;
+            transform-origin: 250px 250px;
+        }
+
+        .mangsa-slice:hover {
+            filter: brightness(1.25);
+        }
+
+        .mangsa-slice.active {
+            filter: brightness(1.35) drop-shadow(0 0 10px rgba(245, 158, 11, 0.7));
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #F59E0B;
+            border: 3px solid #FFFBEB;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1E293B;
+            border-radius: 999px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* Toast Notification */
+        #toast-notif {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-slate-950 flex flex-col min-h-screen">
+
+    <!-- ==================== TOP LEARNING PROGRESS & HEADER NAV (SUMBA-PASOLA MODULE STYLE) ==================== -->
+    <nav class="sticky top-0 z-50 glass-card border-b border-amber-500/25">
+        <!-- Thin Top Progress Bar -->
+        <div class="w-full h-1 bg-slate-900">
+            <div id="learning-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-emerald-400 transition-all duration-500" style="width: 16%;"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-2">
+                <!-- Brand Identity + Logo UNTIRTA -->
+                <button onclick="navigateModule('beranda')" class="flex items-center gap-2.5 text-left focus:outline-none group">
+                    <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition shrink-0 border border-amber-400/50">
+                        <!-- Custom High-Precision SVG Logo UNTIRTA -->
+                        <svg viewBox="0 0 200 200" class="w-full h-full" aria-label="Logo Universitas Sultan Ageng Tirtayasa">
+                            <!-- Outer Pentagon Border -->
+                            <polygon points="100,8 190,74 156,184 44,184 10,74" fill="#111827" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+                            <polygon points="100,14 184,76 152,179 48,179 16,76" fill="#FFFFFF"/>
+                            <polygon points="100,19 179,78 148,174 52,174 21,78" fill="#111827"/>
+                            <!-- Yellow Pentagon Field -->
+                            <polygon points="100,23 175,80 145,170 55,170 25,80" fill="#FACC15"/>
+                            <!-- Curved Text Path -->
+                            <defs>
+                                <path id="untirtaArcNav" d="M 38,118 A 66,66 0 1,1 162,118" fill="none"/>
+                            </defs>
+                            <text font-size="11.2" font-weight="800" fill="#111827" letter-spacing="0.6">
+                                <textPath href="#untirtaArcNav" startOffset="50%" text-anchor="middle">UNIVERSITAS SULTAN AGENG TIRTAYASA</textPath>
+                            </text>
+                            <!-- Menara Banten Silhouette -->
+                            <g fill="#111827">
+                                <path d="M92,50 Q100,42 108,50 L111,56 L89,56 Z"/>
+                                <rect x="85" y="58" width="30" height="4" rx="1"/>
+                                <rect x="81" y="64" width="38" height="5" rx="1"/>
+                                <polygon points="78,71 122,71 116,83 84,83"/>
+                                <rect x="86" y="85" width="28" height="22"/>
+                            </g>
+                            <rect x="89" y="60" width="22" height="1.5" fill="#FFFFFF"/>
+                            <rect x="85" y="66" width="30" height="1.5" fill="#FFFFFF"/>
+                            <!-- Left & Right White Feathers/Wings -->
+                            <path d="M77,142 Q55,112 68,68 Q82,92 80,136 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5"/>
+                            <path d="M123,142 Q145,112 132,68 Q118,92 120,136 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5"/>
+                            <!-- Green Banyan Tree (Pohon Beringin) -->
+                            <path d="M95,122 L105,122 L107,140 L93,140 Z" fill="#15803D"/>
+                            <path d="M74,122 C66,115 70,102 80,100 C78,88 92,80 100,82 C108,80 122,88 120,100 C130,102 134,115 126,122 Z" fill="#15803D" stroke="#111827" stroke-width="1.5"/>
+                            <!-- Red Wave Line -->
+                            <path d="M72,143 Q82,138 92,143 T112,143 T128,143" fill="none" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round"/>
+                            <!-- Blue Water Waves & Red Diamond -->
+                            <path d="M70,151 Q80,147 90,151" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                            <path d="M72,158 Q81,154 90,158" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                            <path d="M110,151 Q120,147 130,151" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                            <path d="M110,158 Q119,154 128,158" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                            <polygon points="100,147 105,155 100,163 95,155" fill="#DC2626"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-serif font-bold text-amber-400 tracking-wider text-xs sm:text-sm block leading-none">ETNO-SAINS JAWA</span>
+                        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium tracking-wide">UNTIRTA • Pranata Mangsa SMA</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Module Tabs (Structured like Sumba-Pasola Web App) -->
+                <div class="hidden lg:flex items-center bg-slate-950/70 p-1.5 rounded-2xl border border-slate-800 space-x-1">
+                    <button onclick="navigateModule('beranda')" id="nav-beranda" class="nav-pill active px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-house"></i> Beranda
+                    </button>
+                    <button onclick="navigateModule('cptp')" id="nav-cptp" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullseye"></i> CP & Tujuan
+                    </button>
+                    <button onclick="navigateModule('materi')" id="nav-materi" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-open"></i> Materi & Budaya
+                    </button>
+                    <button onclick="navigateModule('simulasi')" id="nav-simulasi" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-cube"></i> Lab 3D & Roda
+                    </button>
+                    <button onclick="navigateModule('lkpd')" id="nav-lkpd" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pen"></i> LKPD Digital
+                    </button>
+                    <button onclick="navigateModule('evaluasi')" id="nav-evaluasi" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-award"></i> Evaluasi
+                    </button>
+                    <button onclick="navigateModule('pengembang')" id="nav-pengembang" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-users"></i> Pengembang
+                    </button>
+                </div>
+
+                <!-- Student Status Badge & Mobile Hamburger -->
+                <div class="flex items-center gap-2">
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span class="text-slate-400">Progres:</span>
+                        <span id="progress-percent-text" class="font-bold text-amber-400">16%</span>
+                    </div>
+
+                    <button id="mobile-menu-btn" aria-label="Buka Menu Modul" class="lg:hidden p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 hover:text-amber-400 focus:outline-none">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Module Drawer -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-slate-900/95 border-b border-amber-500/20 px-4 pt-2 pb-4 grid grid-cols-2 gap-2">
+            <button onclick="navigateModule('beranda')" class="mobile-nav-btn flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">
+                <i class="fa-solid fa-house"></i> 1. Beranda
+            </button>
+            <button onclick="navigateModule('cptp')" class="mobile-nav-btn flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200">
+                <i class="fa-solid fa-bullseye"></i> 2. CP & Tujuan
+            </button>
+            <button onclick="navigateModule('materi')" class="mobile-nav-btn flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200">
+                <i class="fa-solid fa-book-open"></i> 3. Materi & Budaya
+            </button>
+            <button onclick="navigateModule('simulasi')" class="mobile-nav-btn flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200">
+                <i class="fa-solid fa-cube"></i> 4. Lab 3D & Roda
+            </button>
+            <button onclick="navigateModule('lkpd')" class="mobile-nav-btn flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200">
+                <i class="fa-solid fa-file-pen"></i> 5. LKPD Digital
+            </button>
+            <button onclick="navigateModule('evaluasi')" class="mobile-nav-btn flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200">
+                <i class="fa-solid fa-award"></i> 6. Evaluasi
+            </button>
+            <button onclick="navigateModule('pengembang')" class="mobile-nav-btn col-span-2 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 text-amber-300 border border-amber-500/20">
+                <i class="fa-solid fa-users"></i> 7. Profil Pengembang & UNTIRTA
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="flex-grow">
+
+        <!-- ==================== MODULE 1: BERANDA (HERO + PORTAL MENU KARTU) ==================== -->
+        <section id="module-beranda" class="module-section">
+            <div class="relative overflow-hidden kawung-pattern pt-10 pb-14 sm:pt-16 sm:pb-20 border-b border-amber-500/15">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                        <!-- Left Column: Hero Title & Quick Start -->
+                        <div class="lg:col-span-7 text-center lg:text-left">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-semibold mb-5">
+                                <i class="fa-solid fa-building-columns text-amber-400"></i>
+                                <span>Universitas Sultan Ageng Tirtayasa • Etno-Sains SMA</span>
+                            </div>
+                            
+                            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight mb-5">
+                                Eksplorasi Kearifan Lokal <span class="font-serif text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-500 to-orange-500">Pranata Mangsa</span> untuk Literasi Sains SMA
+                            </h1>
+                            
+                            <p class="text-sm sm:text-base lg:text-lg text-slate-300 leading-relaxed mb-7 max-w-2xl mx-auto lg:mx-0">
+                                Pelajari bagaimana masyarakat Jawa membaca tanda-tanda alam melalui sistem penanggalan surya 12 musim, dan buktikan prinsip ilmiahnya menggunakan konsep <strong class="text-amber-300">Fisika, Astronomi, Biologi,</strong> dan <strong class="text-emerald-400">Klimatologi SMA</strong>.
+                            </p>
+
+                            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                                <button onclick="navigateModule('simulasi')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-sm sm:text-base hover:from-amber-400 hover:to-orange-500 transition shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-play"></i>
+                                    <span>Mulai Eksplorasi Lab 3D</span>
+                                </button>
+                                <button onclick="navigateModule('cptp')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl glass-card text-amber-300 font-semibold text-sm sm:text-base hover:bg-slate-800/80 transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-list-check"></i>
+                                    <span>Lihat Alur Tujuan Belajar</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Astronomical Overview Card -->
+                        <div class="lg:col-span-5 flex justify-center">
+                            <div class="relative w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl animate-float">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Kalender Surya Jawa</span>
+                                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold">365 / 366 Hari</span>
+                                </div>
+
+                                <div class="my-3 flex justify-center">
+                                    <svg viewBox="0 0 300 210" class="w-full h-auto drop-shadow-lg">
+                                        <circle cx="30" cy="30" r="1.5" fill="#FDE68A" opacity="0.8"/>
+                                        <circle cx="270" cy="40" r="2" fill="#FDE68A" opacity="0.6"/>
+                                        <circle cx="250" cy="175" r="1.5" fill="#FDE68A" opacity="0.7"/>
+                                        <circle cx="45" cy="165" r="1.8" fill="#FDE68A" opacity="0.5"/>
+                                        <ellipse cx="150" cy="105" rx="118" ry="52" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="5,5" opacity="0.6"/>
+                                        <circle cx="150" cy="105" r="25" fill="url(#sunGrad)"/>
+                                        <circle cx="150" cy="105" r="33" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.4"/>
+                                        <circle cx="32" cy="105" r="9" fill="#38BDF8"/>
+                                        <text x="32" y="88" fill="#BAE6FD" font-size="9" text-anchor="middle" font-weight="bold">22 Jun (Kasa)</text>
+                                        <text x="32" y="126" fill="#94A3B8" font-size="8" text-anchor="middle">23,5° LU</text>
+                                        <circle cx="268" cy="105" r="9" fill="#38BDF8"/>
+                                        <text x="268" y="88" fill="#BAE6FD" font-size="9" text-anchor="middle" font-weight="bold">22 Des (Kapitu)</text>
+                                        <text x="268" y="126" fill="#94A3B8" font-size="8" text-anchor="middle">23,5° LS</text>
+                                        <circle cx="150" cy="53" r="8" fill="#10B981"/>
+                                        <text x="150" y="38" fill="#A7F3D0" font-size="9" text-anchor="middle" font-weight="bold">Ekuinoks (Kapat / Kasanga)</text>
+                                        <circle cx="150" cy="157" r="8" fill="#10B981"/>
+                                        <text x="150" y="177" fill="#A7F3D0" font-size="9" text-anchor="middle" font-weight="bold">Khatulistiwa (0°)</text>
+                                        <defs>
+                                            <radialGradient id="sunGrad">
+                                                <stop offset="0%" stop-color="#FEF08A"/>
+                                                <stop offset="60%" stop-color="#F59E0B"/>
+                                                <stop offset="100%" stop-color="#EA580C"/>
+                                            </radialGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+
+                                <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-amber-500/20 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                    <strong class="text-amber-300"><i class="fa-solid fa-lightbulb mr-1"></i> Inti Etno-Sains:</strong> Dibakukan oleh Sri Susuhunan Pakubuwono VII (1855 M), Pranata Mangsa memadukan posisi deklinasi Matahari dan fenologi flora-fauna Pulau Jawa.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portal Menu Grid (Sumba-Pasola Feature Cards Layout) -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <span class="text-amber-400 font-bold text-xs uppercase tracking-widest">Peta Navigasi Belajar</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">Pilih Fitur Pembelajaran Interaktif</h2>
+                    <p class="text-slate-400 text-sm mt-2">Ikuti tahapan belajar secara berurutan dari pemahaman konsep budaya hingga simulasi laboratorium dan asesmen literasi sains.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Card 1: CP & TP -->
+                    <div onclick="navigateModule('cptp')" class="cursor-pointer glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-bullseye"></i>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-amber-300">Modul 01</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">Capaian & Tujuan Pembelajaran</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">Peta kompetensi Kurikulum Merdeka (Fase E & F) serta 3 domain Literasi Sains PISA yang dilatihkan dalam modul ini.</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-amber-400">
+                            <span>Buka Modul</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Materi & Budaya -->
+                    <div onclick="navigateModule('materi')" class="cursor-pointer glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-book-open"></i>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-emerald-300">Modul 02</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">Eksplorasi Budaya & Konsep Sains</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">Membedah <em>Ilmu Titen</em>, filosofi Candrasengkala, dan jembatan konsepnya ke mata pelajaran Fisika, Biologi, Geografi, dan Kimia.</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-emerald-400">
+                            <span>Pelajari Materi</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Simulasi 3D & Roda Mangsa -->
+                    <div onclick="navigateModule('simulasi')" class="cursor-pointer glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between group border-amber-500/40">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-cube"></i>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Fitur Utama • 3D</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">Lab Virtual: Kalender Surya 3D & Roda</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">Simulasi astronomi 3D revolusi Bumi (poros 23,5°), Roda Interaktif 12 Mangsa, serta Simulator Anomali Iklim El Niño & La Niña.</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-sky-400">
+                            <span>Jalankan Simulasi</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: LKPD Digital Interaktif -->
+                    <div onclick="navigateModule('lkpd')" class="cursor-pointer glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-file-pen"></i>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-purple-300">Modul 04</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">LKPD Digital & Penyelidikan</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">Lembar Kerja Peserta Didik berbasis inkuiri ilmiah untuk mencatat hasil observasi simulasi 3D dan menyalin laporan praktikum.</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-purple-400">
+                            <span>Kerjakan LKPD</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Asesmen Literasi Sains -->
+                    <div onclick="navigateModule('evaluasi')" class="cursor-pointer glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-award"></i>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-rose-300">Modul 05</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">Evaluasi Literasi Sains (PISA)</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">Kuis interaktif 5 soal berbasis stimulus fenomena alam lengkap dengan pembahasan ilmiah dan skor kompetensi akhir.</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-rose-400">
+                            <span>Mulai Evaluasi</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 6: Cek Mangsa Hari Ini (Quick Tool) -->
+                    <div onclick="navigateModule('simulasi'); detectTodayMangsa();" class="cursor-pointer glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between group bg-gradient-to-br from-amber-500/10 to-slate-900/90">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-calendar-day"></i>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Real-Time</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">Deteksi Mangsa Hari Ini</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">Langsung sinkronkan kalender Masehi hari ini dengan posisi Bumi di ruang 3D dan indikator alam yang sedang berlangsung.</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-amber-300">
+                            <span>Cek Sekarang</span>
+                            <i class="fa-solid fa-bolt group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- University & Developer Quick Banner on Home -->
+                <div class="mt-10 glass-card rounded-3xl p-6 sm:p-7 border border-amber-500/25 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                        <div class="w-16 h-16 rounded-2xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-lg border border-amber-400/40">
+                            <svg viewBox="0 0 200 200" class="w-full h-full" aria-label="Logo Universitas Sultan Ageng Tirtayasa">
+                                <polygon points="100,8 190,74 156,184 44,184 10,74" fill="#111827" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+                                <polygon points="100,14 184,76 152,179 48,179 16,76" fill="#FFFFFF"/>
+                                <polygon points="100,19 179,78 148,174 52,174 21,78" fill="#111827"/>
+                                <polygon points="100,23 175,80 145,170 55,170 25,80" fill="#FACC15"/>
+                                <defs>
+                                    <path id="untirtaArcHome" d="M 38,118 A 66,66 0 1,1 162,118" fill="none"/>
+                                </defs>
+                                <text font-size="11.2" font-weight="800" fill="#111827" letter-spacing="0.6">
+                                    <textPath href="#untirtaArcHome" startOffset="50%" text-anchor="middle">UNIVERSITAS SULTAN AGENG TIRTAYASA</textPath>
+                                </text>
+                                <g fill="#111827">
+                                    <path d="M92,50 Q100,42 108,50 L111,56 L89,56 Z"/>
+                                    <rect x="85" y="58" width="30" height="4" rx="1"/>
+                                    <rect x="81" y="64" width="38" height="5" rx="1"/>
+                                    <polygon points="78,71 122,71 116,83 84,83"/>
+                                    <rect x="86" y="85" width="28" height="22"/>
+                                </g>
+                                <rect x="89" y="60" width="22" height="1.5" fill="#FFFFFF"/>
+                                <rect x="85" y="66" width="30" height="1.5" fill="#FFFFFF"/>
+                                <path d="M77,142 Q55,112 68,68 Q82,92 80,136 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5"/>
+                                <path d="M123,142 Q145,112 132,68 Q118,92 120,136 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5"/>
+                                <path d="M95,122 L105,122 L107,140 L93,140 Z" fill="#15803D"/>
+                                <path d="M74,122 C66,115 70,102 80,100 C78,88 92,80 100,82 C108,80 122,88 120,100 C130,102 134,115 126,122 Z" fill="#15803D" stroke="#111827" stroke-width="1.5"/>
+                                <path d="M72,143 Q82,138 92,143 T112,143 T128,143" fill="none" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round"/>
+                                <path d="M70,151 Q80,147 90,151" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                                <path d="M72,158 Q81,154 90,158" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                                <path d="M110,151 Q120,147 130,151" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                                <path d="M110,158 Q119,154 128,158" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                                <polygon points="100,147 105,155 100,163 95,155" fill="#DC2626"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Dikembangkan Oleh Mahasiswa</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">Universitas Sultan Ageng Tirtayasa (UNTIRTA)</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                                <span class="text-amber-300 font-semibold">Elsa Naziatussofa</span> • <span class="text-amber-300 font-semibold">Permana Sungsang</span> • <span class="text-amber-300 font-semibold">Dio Rahmat Prakoso</span>
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="navigateModule('pengembang')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-300 font-bold text-xs sm:text-sm transition shrink-0 flex items-center gap-2">
+                        <i class="fa-solid fa-id-card"></i> Lihat Profil Pengembang
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODULE 2: CP & TUJUAN PEMBELAJARAN ==================== -->
+        <section id="module-cptp" class="module-section hidden py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-800">
+                <div>
+                    <span class="text-amber-400 font-bold text-xs uppercase tracking-widest">Modul 01 • Perangkat Ajar</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Capaian Pembelajaran & Indikator Literasi Sains</h2>
+                </div>
+                <button onclick="navigateModule('materi')" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm hover:bg-amber-400 transition">
+                    Lanjut ke Materi & Budaya <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- CP & TP Card -->
+                <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                    <div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Kurikulum Merdeka SMA (Fase E & F)</span>
+                        <h3 class="text-xl font-bold text-white mt-3 mb-2">Capaian Pembelajaran (CP) Terpadu</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
+                            Peserta didik mampu menganalisis keterkaitan antara sistem tata surya, gerak revolusi dan kemiringan poros Bumi terhadap perubahan iklim musiman, serta mengevaluasi peran kearifan lokal masyarakat dalam menjaga keseimbangan ekosistem dan ketahanan pangan secara ilmiah.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-3">Tujuan Pembelajaran (TP):</h3>
+                        <ul class="space-y-3 text-sm text-slate-300">
+                            <li class="flex items-start gap-3 bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+                                <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <span>Mengidentifikasi dasar astronomis penentuan 12 siklus <em>Pranata Mangsa</em> berdasarkan gerak semu tahunan Matahari dan kemiringan sumbu Bumi 23,5°.</span>
+                            </li>
+                            <li class="flex items-start gap-3 bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+                                <span class="w-6 h-6 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <span>Menjelaskan fenomena bioindikator (fenologi flora dan etologi fauna) pada setiap <em>mangsa</em> menggunakan konsep fisiologi tumbuhan, fisika atmosfer, dan ekologi.</span>
+                            </li>
+                            <li class="flex items-start gap-3 bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+                                <span class="w-6 h-6 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <span>Mengevaluasi secara kritis keakuratan kalender tradisional di tengah anomali perubahan iklim global (El Niño & La Niña) berbasis data ilmiah.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 3 PISA Competencies Card -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">Framework PISA</span>
+                        <h3 class="text-xl font-bold text-white mt-3 mb-4">3 Kompetensi Literasi Sains</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-2xl bg-slate-900/90 border-l-4 border-amber-500">
+                                <h4 class="font-bold text-amber-300 text-sm">1. Menjelaskan Fenomena Secara Ilmiah</h4>
+                                <p class="text-xs text-slate-300 mt-1 leading-relaxed">Menerapkan konsep fisika radiasi, angin muson, dan hormon tumbuhan untuk menjelaskan tanda-tanda alam dalam <em>Ilmu Titen</em>.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-900/90 border-l-4 border-emerald-500">
+                                <h4 class="font-bold text-emerald-300 text-sm">2. Mengevaluasi & Merancang Penyelidikan</h4>
+                                <p class="text-xs text-slate-300 mt-1 leading-relaxed">Menentukan variabel penyelidikan ilmiah dalam menguji hipotesis fenologi tumbuhan dan dampak anomali cuaca melalui LKPD digital.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-900/90 border-l-4 border-sky-500">
+                                <h4 class="font-bold text-sky-300 text-sm">3. Menafsirkan Data & Bukti Ilmiah</h4>
+                                <p class="text-xs text-slate-300 mt-1 leading-relaxed">Membandingkan data historis kalender Pranata Mangsa dengan skenario anomali suhu muka laut Pasifik untuk menarik kesimpulan berbasis bukti.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+                        <span>Target: Siswa SMA Kelas X–XII</span>
+                        <span class="text-amber-400 font-semibold">Pendekatan: Etno-Pedagogi</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODULE 3: MATERI & BUDAYA (ETNO-SAINS) ==================== -->
+        <section id="module-materi" class="module-section hidden py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-800">
+                <div>
+                    <span class="text-emerald-400 font-bold text-xs uppercase tracking-widest">Modul 02 • Kajian Etno-Sains</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Fondasi Budaya & Peta Integrasi Sains SMA</h2>
+                </div>
+                <button onclick="navigateModule('simulasi')" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm hover:bg-amber-400 transition">
+                    Lanjut ke Lab 3D & Roda <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                </button>
+            </div>
+
+            <!-- 3 Pillars of Ilmu Titen -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="glass-card glass-card-hover rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">1. Ilmu Titen = Observasi Empiris</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Dalam metode ilmiah modern, langkah pertama adalah <strong>observasi sistematis</strong>. Leluhur masyarakat Jawa mengamati korelasi berulang antara kemunculan rasi bintang (<em>Waluku/Orion</em>), arah angin, lengkungan bayangan benda (<em>bencet</em>), dan perilaku flora-fauna selama ratusan tahun.
+                    </p>
+                </div>
+
+                <div class="glass-card glass-card-hover rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">2. Fenologi & Adaptasi Ekosistem</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Setiap <em>mangsa</em> ditandai oleh perubahan fenologi: seperti pohon randu bersemi, jangkrik mulai berbunyi, hingga laron keluar dari tanah. Ini adalah bukti nyata hubungan <strong>faktor abiotik (suhu & kelembapan)</strong> terhadap <strong>faktor biotik</strong> dalam Biologi SMA.
+                    </p>
+                </div>
+
+                <div class="glass-card glass-card-hover rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-compass-drafting"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">3. Navigasi & Astronomi Posisi</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Pembagian 12 <em>mangsa</em> dengan durasi hari tidak seragam (23 hingga 43 hari) mencerminkan pemahaman presisi mengenai <strong>kemiringan sumbu rotasi Bumi (23,5°)</strong> dan posisi deklinasi Matahari yang memengaruhi intensitas radiasi surya di Pulau Jawa.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Subject Integration Tabs -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/25">
+                <div class="text-center max-w-2xl mx-auto mb-6">
+                    <span class="text-emerald-400 font-bold text-xs uppercase tracking-widest">Integrasi Lintas Disiplin</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Peta Konsep Pranata Mangsa pada Mata Pelajaran SMA</h3>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-6" role="tablist">
+                    <button onclick="switchSubject('fisika')" id="tab-fisika" class="subject-tab active px-5 py-2.5 rounded-xl font-bold text-sm bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 transition">
+                        <i class="fa-solid fa-sun mr-1.5"></i> Fisika & Astronomi
+                    </button>
+                    <button onclick="switchSubject('biologi')" id="tab-biologi" class="subject-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-900 text-slate-300 hover:text-white border border-slate-700 transition">
+                        <i class="fa-solid fa-dna mr-1.5"></i> Biologi & Ekologi
+                    </button>
+                    <button onclick="switchSubject('geografi')" id="tab-geografi" class="subject-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-900 text-slate-300 hover:text-white border border-slate-700 transition">
+                        <i class="fa-solid fa-earth-asia mr-1.5"></i> Geografi & Klimatologi
+                    </button>
+                    <button onclick="switchSubject('kimia')" id="tab-kimia" class="subject-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-900 text-slate-300 hover:text-white border border-slate-700 transition">
+                        <i class="fa-solid fa-vial mr-1.5"></i> Kimia Lingkungan
+                    </button>
+                </div>
+
+                <div id="subject-panel">
+                    <!-- Dynamically populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODULE 4: SIMULASI & LAB VIRTUAL (3D + RODA + ANOMALI IKLIM) ==================== -->
+        <section id="module-simulasi" class="module-section hidden py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-800">
+                <div>
+                    <span class="text-sky-400 font-bold text-xs uppercase tracking-widest">Modul 03 • Laboratorium Virtual</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Simulasi Astronomi 3D, Roda Mangsa & Iklim</h2>
+                </div>
+                <button onclick="navigateModule('lkpd')" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm hover:bg-amber-400 transition">
+                    Lanjut ke LKPD Digital <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                </button>
+            </div>
+
+            <!-- Sub-Tab Switcher inside Lab Virtual (So students can focus on 1 simulation tool at a time or switch seamlessly) -->
+            <div class="flex flex-wrap gap-2 mb-8 bg-slate-900/90 p-2 rounded-2xl border border-slate-800">
+                <button onclick="switchLabTool('3d')" id="lab-tab-3d" class="lab-tool-btn flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cube"></i> 1. Kalender Surya Jawa 3D
+                </button>
+                <button onclick="switchLabTool('roda')" id="lab-tab-roda" class="lab-tool-btn flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-dharmachakra"></i> 2. Roda Interaktif 12 Mangsa
+                </button>
+                <button onclick="switchLabTool('iklim')" id="lab-tab-iklim" class="lab-tool-btn flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cloud-bolt"></i> 3. Simulator Anomali Iklim
+                </button>
+            </div>
+
+            <!-- LAB TOOL 1: VISUALISASI KALENDER SURYA JAWA 3D -->
+            <div id="lab-panel-3d" class="lab-panel">
+                <div class="glass-card rounded-3xl p-3 sm:p-5 border border-amber-500/30 shadow-2xl">
+                    <div class="relative w-full h-[380px] sm:h-[480px] lg:h-[530px] rounded-2xl overflow-hidden bg-[#040814] border border-slate-800" id="three-canvas-container">
+                        <!-- Three.js Canvas appended here -->
+                        
+                        <!-- Top Left HUD Overlay -->
+                        <div class="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 pointer-events-none bg-slate-950/80 backdrop-blur-md border border-amber-500/30 rounded-2xl p-3 sm:p-4 max-w-[260px] sm:max-w-xs">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span id="hud-3d-season" class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Musim Katiga (Kemarau)</span>
+                            </div>
+                            <h3 id="hud-3d-title" class="text-base sm:text-lg font-serif font-extrabold text-white">Mangsa I: KASA</h3>
+                            <p id="hud-3d-dates" class="text-xs text-slate-300 mt-0.5">22 Juni – 1 Agustus (41 Hari)</p>
+                            <div class="mt-2 pt-2 border-t border-slate-800 text-[11px] text-sky-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-compass"></i>
+                                <span id="hud-3d-declination">Deklinasi Matahari: +23,5° LU (Solstis Utara)</span>
+                            </div>
+                        </div>
+
+                        <!-- Top Right Legend Overlay -->
+                        <div class="hidden sm:flex flex-col gap-1.5 absolute top-4 right-4 z-10 pointer-events-none bg-slate-950/80 backdrop-blur-md border border-slate-800 rounded-2xl p-3 text-xs text-slate-300">
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block shadow shadow-amber-400"></span> Matahari (Pusat Surya)</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Bumi & Poros 23,5°</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> Garis Ekuator & Pulau Jawa</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-indigo-300 inline-block"></span> Rasi Lintang Waluku (Orion)</div>
+                        </div>
+
+                        <!-- Bottom Interaction Hint -->
+                        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 pointer-events-none px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-slate-700/80 text-[11px] text-slate-300 whitespace-nowrap">
+                            <i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Klik & Seret untuk Rotasi 3D • Scroll/Cubit untuk Zoom
+                        </div>
+                    </div>
+
+                    <!-- 3D Controls Bar Below Canvas -->
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 px-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btn-3d-orbit" onclick="toggleAutoOrbit()" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 hover:bg-amber-400 transition shadow-md flex items-center gap-1.5">
+                                <i class="fa-solid fa-play" id="icon-3d-orbit"></i>
+                                <span id="text-3d-orbit">Putar Revolusi Otomatis</span>
+                            </button>
+                            <button onclick="set3DCameraPreset('top')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                <i class="fa-solid fa-eye mr-1 text-amber-400"></i> Tampak Atas
+                            </button>
+                            <button onclick="set3DCameraPreset('oblique')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                <i class="fa-solid fa-cube mr-1 text-sky-400"></i> Perspektif 3D
+                            </button>
+                            <button onclick="set3DCameraPreset('earth')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                <i class="fa-solid fa-earth-asia mr-1 text-emerald-400"></i> Fokus Bumi 23,5°
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                            <button onclick="prevMangsa()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                                <i class="fa-solid fa-chevron-left"></i> Sebelumnya
+                            </button>
+                            <button onclick="nextMangsa()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                                Berikutnya <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LAB TOOL 2: RODA INTERAKTIF 12 SIKLUS PRANATA MANGSA -->
+            <div id="lab-panel-roda" class="lab-panel hidden">
+                <!-- Quick Season Filter Pills -->
+                <div class="flex flex-wrap justify-center gap-2 mb-6">
+                    <button onclick="selectMangsa(0)" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500 hover:text-slate-950 transition">
+                        <i class="fa-solid fa-fire mr-1"></i> Katiga / Kemarau (Kasa–Katelu)
+                    </button>
+                    <button onclick="selectMangsa(3)" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/40 hover:bg-teal-500 hover:text-slate-950 transition">
+                        <i class="fa-solid fa-cloud-sun mr-1"></i> Labuh / Pancaroba I (Kapat–Kanem)
+                    </button>
+                    <button onclick="selectMangsa(6)" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500 hover:text-slate-950 transition">
+                        <i class="fa-solid fa-cloud-showers-heavy mr-1"></i> Rendheng / Hujan (Kapitu–Kasanga)
+                    </button>
+                    <button onclick="selectMangsa(9)" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500 hover:text-slate-950 transition">
+                        <i class="fa-solid fa-wind mr-1"></i> Mareng / Pancaroba II (Kadasa–Sadha)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <!-- Left Column: Interactive SVG Wheel + Slider -->
+                    <div class="lg:col-span-5 flex flex-col items-center glass-card rounded-3xl p-5 sm:p-6">
+                        <div class="w-full flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Kalender Surya Jawa</span>
+                            <button id="btn-auto-today" onclick="detectTodayMangsa()" class="text-xs font-semibold text-amber-400 hover:text-amber-300 underline flex items-center gap-1">
+                                <i class="fa-solid fa-calendar-day"></i> Cek Mangsa Hari Ini
+                            </button>
+                        </div>
+
+                        <div class="relative w-full max-w-[350px] aspect-square my-2">
+                            <svg id="pranata-wheel" viewBox="0 0 500 500" class="w-full h-full drop-shadow-2xl">
+                                <circle cx="250" cy="250" r="242" fill="#0F172A" stroke="#D97706" stroke-width="3"/>
+                                <circle cx="250" cy="250" r="234" fill="none" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+                                <g id="wheel-slices"></g>
+                                <circle cx="250" cy="250" r="78" fill="#0B1120" stroke="#F59E0B" stroke-width="3"/>
+                                <circle cx="250" cy="250" r="70" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.4"/>
+                                <text id="hub-number" x="250" y="232" fill="#F59E0B" font-size="14" font-weight="bold" text-anchor="middle" letter-spacing="2">MANGSA I</text>
+                                <text id="hub-name" x="250" y="258" fill="#FFFFFF" font-size="22" font-family="Cinzel, serif" font-weight="bold" text-anchor="middle">KASA</text>
+                                <text id="hub-duration" x="250" y="280" fill="#94A3B8" font-size="12" text-anchor="middle">41 Hari</text>
+                            </svg>
+                        </div>
+
+                        <div class="w-full mt-4 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
+                            <div class="flex justify-between text-xs font-semibold text-slate-400 mb-2">
+                                <span>Geser Siklus (1–12):</span>
+                                <span id="slider-label" class="text-amber-400 font-bold">1. Kasa (22 Jun – 1 Ags)</span>
+                            </div>
+                            <input type="range" id="mangsa-slider" min="0" max="11" value="0" class="w-full" aria-label="Pilih Mangsa 1 sampai 12">
+                            <div class="flex justify-between mt-3 gap-2">
+                                <button onclick="prevMangsa()" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                                    <i class="fa-solid fa-chevron-left mr-1"></i> Sebelumnya
+                                </button>
+                                <button onclick="nextMangsa()" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                                    Berikutnya <i class="fa-solid fa-chevron-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Detailed Scientific & Cultural Dashboard -->
+                    <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/30">
+                        <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-slate-800">
+                            <div>
+                                <div class="flex items-center gap-2.5 mb-1">
+                                    <span id="detail-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                        Musim Katiga (Kemarau)
+                                    </span>
+                                    <span id="detail-dates" class="text-xs sm:text-sm font-semibold text-slate-400">
+                                        <i class="fa-regular fa-calendar mr-1 text-amber-400"></i> 22 Juni – 1 Agustus (41 Hari)
+                                    </span>
+                                </div>
+                                <h3 id="detail-title" class="text-2xl sm:text-3xl font-serif font-extrabold text-white mt-2">
+                                    Mangsa Kasa (Kartika)
+                                </h3>
+                                <p id="detail-candrasengkala" class="text-sm italic text-amber-300/90 mt-1">
+                                    "Sesotya murca ing embanan" — Permata jatuh dari ikatannya (daun-daun berguguran).
+                                </p>
+                            </div>
+                            <div id="detail-icon-box" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-slate-950 text-2xl shadow-lg shrink-0">
+                                <i class="fa-solid fa-leaf"></i>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                            <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800">
+                                <div class="flex items-center gap-2 text-amber-400 font-bold text-xs uppercase tracking-wider mb-2">
+                                    <i class="fa-solid fa-star"></i>
+                                    <span>Astronomi & Fisika Atmosfer</span>
+                                </div>
+                                <p id="detail-astronomy" class="text-sm text-slate-200 leading-relaxed"></p>
+                            </div>
+
+                            <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800">
+                                <div class="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider mb-2">
+                                    <i class="fa-solid fa-frog"></i>
+                                    <span>Indikator Biologi (Ilmu Titen)</span>
+                                </div>
+                                <p id="detail-biology" class="text-sm text-slate-200 leading-relaxed"></p>
+                            </div>
+
+                            <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800">
+                                <div class="flex items-center gap-2 text-sky-400 font-bold text-xs uppercase tracking-wider mb-2">
+                                    <i class="fa-solid fa-microscope"></i>
+                                    <span>Konsep Sains Terkait (SMA)</span>
+                                </div>
+                                <p id="detail-science-concept" class="text-sm text-slate-200 leading-relaxed"></p>
+                            </div>
+
+                            <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800">
+                                <div class="flex items-center gap-2 text-purple-400 font-bold text-xs uppercase tracking-wider mb-2">
+                                    <i class="fa-solid fa-tractor"></i>
+                                    <span>Aplikasi Agraris & Budaya</span>
+                                </div>
+                                <p id="detail-agriculture" class="text-sm text-slate-200 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 to-orange-500/10 border border-amber-500/30">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-brain text-amber-400 text-lg mt-0.5"></i>
+                                <div>
+                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1">Tantangan Berpikir Kritis (HOTS):</h4>
+                                    <p id="detail-hots" class="text-sm text-slate-200"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LAB TOOL 3: SIMULATOR ANOMALI IKLIM GLOBAL -->
+            <div id="lab-panel-iklim" class="lab-panel hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/25">
+                    <div class="lg:col-span-6">
+                        <span class="text-rose-400 font-bold text-xs uppercase tracking-widest">Evaluasi Kritis & Isu Kontemporer</span>
+                        <h3 class="text-2xl font-extrabold text-white mt-2 mb-4">
+                            Akurasi Pranata Mangsa di Era Perubahan Iklim Global
+                        </h3>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                            Salah satu kompetensi utama <strong>Literasi Sains</strong> adalah kemampuan <em>mengevaluasi secara kritis klaim ilmiah dan keterbatasan suatu model</em>. Pemanasan global serta fenomena <strong>El Niño</strong> dan <strong>La Niña</strong> menggeser awal musim hujan dan kemarau di Pulau Jawa.
+                        </p>
+                        <div class="space-y-3 mt-5">
+                            <div class="p-3.5 rounded-2xl bg-slate-900/90 border-l-4 border-amber-500">
+                                <h4 class="font-bold text-amber-300 text-sm">1. Sisi Astronomis Tetap Presisi</h4>
+                                <p class="text-xs text-slate-300 mt-1">Posisi deklinasi Matahari dan kemunculan rasi bintang <em>Waluku</em> tetap akurat karena mekanika orbit Bumi tidak berubah.</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-slate-900/90 border-l-4 border-rose-500">
+                                <h4 class="font-bold text-rose-300 text-sm">2. Anomali Cuaca & Pergeseran Fenologi</h4>
+                                <p class="text-xs text-slate-300 mt-1">Kenaikan suhu muka laut Pasifik memicu hujan lebat di tengah <em>Mangsa Katiga</em> atau kekeringan panjang hingga <em>Mangsa Kanem</em>.</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-slate-900/90 border-l-4 border-emerald-500">
+                                <h4 class="font-bold text-emerald-300 text-sm">3. Sinergi Kearifan Lokal & Data BMKG</h4>
+                                <p class="text-xs text-slate-300 mt-1">Pranata Mangsa menjadi <strong>baseline ekologis historis</strong> yang dikalibrasi bersama data satelit meteorologi BMKG.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 bg-slate-950/70 rounded-3xl p-6 border border-slate-800">
+                        <h4 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-amber-400"></i> Pilih Skenario Anomali Iklim:
+                        </h4>
+                        <p class="text-xs text-slate-400 mb-5">
+                            Bandingkan dampak variasi suhu Samudra Pasifik terhadap jadwal tanam tradisional masyarakat Jawa:
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-2 mb-5">
+                            <button onclick="setClimateScenario('normal')" id="clim-normal" class="clim-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">
+                                Normal (Baseline)
+                            </button>
+                            <button onclick="setClimateScenario('elnino')" id="clim-elnino" class="clim-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                                El Niño Kuat
+                            </button>
+                            <button onclick="setClimateScenario('lanina')" id="clim-lanina" class="clim-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                                La Niña Kuat
+                            </button>
+                        </div>
+
+                        <div id="climate-result-box" class="bg-slate-900/95 rounded-2xl p-5 border border-emerald-500/30 space-y-4">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODULE 5: LKPD DIGITAL INTERAKTIF ==================== -->
+        <section id="module-lkpd" class="module-section hidden py-12 sm:py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-800">
+                <div>
+                    <span class="text-purple-400 font-bold text-xs uppercase tracking-widest">Modul 04 • Lembar Kerja Peserta Didik</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">LKPD Digital Penyelidikan Etno-Sains</h2>
+                </div>
+                <button onclick="navigateModule('evaluasi')" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm hover:bg-amber-400 transition">
+                    Lanjut ke Evaluasi Akhir <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                </button>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-purple-500/30 space-y-6">
+                <!-- Student Identity Inputs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-6 border-b border-slate-800">
+                    <div>
+                        <label for="lkpd-nama" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Nama Lengkap Siswa / Kelompok</label>
+                        <input type="text" id="lkpd-nama" placeholder="Contoh: Raka Pratama / Kelompok 2" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label for="lkpd-kelas" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Kelas / Fase SMA</label>
+                        <input type="text" id="lkpd-kelas" placeholder="Contoh: XI IPA 1 / Fase F" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <!-- Guided Inquiry Questions -->
+                <div class="space-y-5">
+                    <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+                        <span class="text-xs font-bold text-amber-400 uppercase">Tugas 1 • Observasi Simulasi Astronomi 3D</span>
+                        <label for="lkpd-q1" class="block text-sm font-bold text-white mt-1 mb-2">
+                            Berdasarkan pengamatan pada Kalender Surya Jawa 3D, bagaimana posisi kemiringan sumbu rotasi Bumi (23,5°) memengaruhi perbedaan lama penyinaran dan musim antara Mangsa Kasa (22 Juni) dan Mangsa Kapitu (22 Desember)?
+                        </label>
+                        <textarea id="lkpd-q1" rows="3" placeholder="Tuliskan hasil analisis observasi 3D kamu di sini..." class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+                        <span class="text-xs font-bold text-emerald-400 uppercase">Tugas 2 • Analisis Bioindikator (Ilmu Titen)</span>
+                        <label for="lkpd-q2" class="block text-sm font-bold text-white mt-1 mb-2">
+                            Pilih satu mangsa dari Roda 12 Mangsa, lalu jelaskan hubungan sebab-akibat antara faktor abiotik (suhu/angin/curah hujan) dengan respon biologis tumbuhan atau hewan yang muncul pada mangsa tersebut!
+                        </label>
+                        <textarea id="lkpd-q2" rows="3" placeholder="Tuliskan nama mangsa dan penjelasan ilmiah faktor abiotik-biotiknya..." class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+                        <span class="text-xs font-bold text-sky-400 uppercase">Tugas 3 • Evaluasi Kritis Perubahan Iklim</span>
+                        <label for="lkpd-q3" class="block text-sm font-bold text-white mt-1 mb-2">
+                            Jika terjadi fenomena El Niño kuat pada tahun ini, strategi adaptasi apa yang harus dilakukan petani di Pulau Jawa agar tidak mengalami gagal panen jika hanya berpatokan pada tanggal kalender Pranata Mangsa?
+                        </label>
+                        <textarea id="lkpd-q3" rows="3" placeholder="Tuliskan rekomendasi ilmiah berbasis data cuaca..." class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-sky-500"></textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (Copy Report for Google Classroom / LMS) -->
+                <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs text-slate-400"><i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> Klik tombol di samping untuk menyalin hasil LKPD dan menempelkannya di Google Classroom / LMS sekolah.</span>
+                    <button onclick="copyLKPDReport()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-bold text-sm hover:from-purple-400 hover:to-indigo-500 transition shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-copy"></i> Salin Laporan LKPD
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODULE 6: EVALUASI LITERASI SAINS ==================== -->
+        <section id="module-evaluasi" class="module-section hidden py-12 sm:py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <span class="text-rose-400 font-bold text-xs uppercase tracking-widest">Modul 05 • Asesmen Kompetensi</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1 mb-2">Evaluasi Literasi Sains Kontekstual</h2>
+                <p class="text-slate-300 text-sm sm:text-base">
+                    Uji kemampuan penalaran ilmiahmu berdasarkan standar PISA dengan mengaitkan fenomena Pranata Mangsa dan konsep sains SMA!
+                </p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/30 shadow-2xl">
+                <!-- Quiz Progress Header -->
+                <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <span id="quiz-progress-text" class="text-sm font-bold text-amber-400">Soal 1 dari 5</span>
+                        <span id="quiz-competency-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                            Menjelaskan Fenomena Ilmiah
+                        </span>
+                    </div>
+                    <span id="quiz-score-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-300">
+                        Skor: 0
+                    </span>
+                </div>
+
+                <!-- Question Container -->
+                <div id="quiz-container">
+                    <p id="quiz-stimulus" class="text-xs sm:text-sm text-slate-300 bg-slate-900/90 p-4 rounded-2xl border border-slate-800 mb-4 leading-relaxed"></p>
+                    <h3 id="quiz-question" class="text-base sm:text-lg font-bold text-white mb-5 leading-snug"></h3>
+                    <div id="quiz-options" class="space-y-3"></div>
+                    <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-2xl border text-sm leading-relaxed"></div>
+                    <div class="mt-6 flex justify-end">
+                        <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-sm hover:from-amber-400 hover:to-orange-500 transition shadow-lg">
+                            Lanjut ke Soal Berikutnya <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Final Result Screen -->
+                <div id="quiz-result-screen" class="hidden text-center py-6">
+                    <div class="w-20 h-20 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-4xl mx-auto mb-4 border border-amber-500/40">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-white mb-2">Evaluasi Literasi Sains Selesai!</h3>
+                    <p id="final-score-text" class="text-lg font-bold text-amber-400 mb-3">Skor Akhir Kamu: 100 / 100</p>
+                    <p id="final-feedback-text" class="text-sm text-slate-300 max-w-lg mx-auto mb-6 leading-relaxed"></p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm hover:bg-amber-400 transition">
+                            <i class="fa-solid fa-rotate-right mr-1.5"></i> Ulangi Evaluasi
+                        </button>
+                        <button onclick="navigateModule('pengembang')" class="px-6 py-3 rounded-xl bg-slate-800 text-amber-300 border border-amber-500/30 font-bold text-sm hover:bg-slate-700 transition">
+                            <i class="fa-solid fa-users mr-1.5"></i> Profil Pengembang
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODULE 7: PROFIL PENGEMBANG & INSTITUSI ==================== -->
+        <section id="module-pengembang" class="module-section hidden py-12 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-800">
+                <div>
+                    <span class="text-amber-400 font-bold text-xs uppercase tracking-widest">Modul 06 • Identitas Akademik</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Profil Tim Pengembang & Institusi</h2>
+                </div>
+                <button onclick="navigateModule('beranda')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs sm:text-sm hover:bg-slate-700 transition">
+                    <i class="fa-solid fa-house mr-1.5"></i> Kembali ke Beranda
+                </button>
+            </div>
+
+            <!-- University Header Banner -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/30 mb-8 flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white p-2 flex items-center justify-center shrink-0 shadow-xl shadow-amber-500/10 border border-amber-400/50">
+                    <svg viewBox="0 0 200 200" class="w-full h-full" aria-label="Logo Universitas Sultan Ageng Tirtayasa">
+                        <polygon points="100,8 190,74 156,184 44,184 10,74" fill="#111827" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+                        <polygon points="100,14 184,76 152,179 48,179 16,76" fill="#FFFFFF"/>
+                        <polygon points="100,19 179,78 148,174 52,174 21,78" fill="#111827"/>
+                        <polygon points="100,23 175,80 145,170 55,170 25,80" fill="#FACC15"/>
+                        <defs>
+                            <path id="untirtaArcProfile" d="M 38,118 A 66,66 0 1,1 162,118" fill="none"/>
+                        </defs>
+                        <text font-size="11.2" font-weight="800" fill="#111827" letter-spacing="0.6">
+                            <textPath href="#untirtaArcProfile" startOffset="50%" text-anchor="middle">UNIVERSITAS SULTAN AGENG TIRTAYASA</textPath>
+                        </text>
+                        <g fill="#111827">
+                            <path d="M92,50 Q100,42 108,50 L111,56 L89,56 Z"/>
+                            <rect x="85" y="58" width="30" height="4" rx="1"/>
+                            <rect x="81" y="64" width="38" height="5" rx="1"/>
+                            <polygon points="78,71 122,71 116,83 84,83"/>
+                            <rect x="86" y="85" width="28" height="22"/>
+                        </g>
+                        <rect x="89" y="60" width="22" height="1.5" fill="#FFFFFF"/>
+                        <rect x="85" y="66" width="30" height="1.5" fill="#FFFFFF"/>
+                        <path d="M77,142 Q55,112 68,68 Q82,92 80,136 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5"/>
+                        <path d="M123,142 Q145,112 132,68 Q118,92 120,136 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5"/>
+                        <path d="M95,122 L105,122 L107,140 L93,140 Z" fill="#15803D"/>
+                        <path d="M74,122 C66,115 70,102 80,100 C78,88 92,80 100,82 C108,80 122,88 120,100 C130,102 134,115 126,122 Z" fill="#15803D" stroke="#111827" stroke-width="1.5"/>
+                        <path d="M72,143 Q82,138 92,143 T112,143 T128,143" fill="none" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M70,151 Q80,147 90,151" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M72,158 Q81,154 90,158" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M110,151 Q120,147 130,151" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M110,158 Q119,154 128,158" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                        <polygon points="100,147 105,155 100,163 95,155" fill="#DC2626"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        Afiliasi Perguruan Tinggi
+                    </span>
+                    <h3 class="text-xl sm:text-2xl font-serif font-extrabold text-white mt-2">
+                        Universitas Sultan Ageng Tirtayasa (UNTIRTA)
+                    </h3>
+                    <p class="text-sm text-slate-300 mt-1.5 leading-relaxed max-w-3xl">
+                        Media pembelajaran interaktif <strong>"Eksplorasi Kearifan Lokal Pranata Mangsa Masyarakat Jawa sebagai Media Kontekstual untuk Memfasilitasi Literasi Sains Siswa SMA"</strong> ini dirancang dan dikembangkan sebagai inovasi pembelajaran berbasis etno-sains untuk mendukung pembelajaran sains kontekstual di tingkat Sekolah Menengah Atas.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Developer Team Grid (3 Members) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Developer 1: Elsa Naziatussofa -->
+                <div class="glass-card glass-card-hover rounded-3xl p-6 text-center flex flex-col items-center border border-amber-500/25">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 flex items-center justify-center text-2xl font-extrabold shadow-lg mb-4">
+                        EN
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-2">
+                        Tim Pengembang 1
+                    </span>
+                    <h4 class="text-lg font-extrabold text-white">Elsa Naziatussofa</h4>
+                    <p class="text-xs font-semibold text-amber-400 mt-1">Universitas Sultan Ageng Tirtayasa</p>
+                    <div class="w-full h-px bg-slate-800 my-4"></div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Perancang konten etno-sains Pranata Mangsa, pemetaan Capaian Pembelajaran (CP), serta penyusun instrumen LKPD dan evaluasi literasi sains SMA.
+                    </p>
+                </div>
+
+                <!-- Developer 2: Permana Sungsang -->
+                <div class="glass-card glass-card-hover rounded-3xl p-6 text-center flex flex-col items-center border border-emerald-500/25">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 flex items-center justify-center text-2xl font-extrabold shadow-lg mb-4">
+                        PS
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-2">
+                        Tim Pengembang 2
+                    </span>
+                    <h4 class="text-lg font-extrabold text-white">Permana Sungsang</h4>
+                    <p class="text-xs font-semibold text-emerald-400 mt-1">Universitas Sultan Ageng Tirtayasa</p>
+                    <div class="w-full h-px bg-slate-800 my-4"></div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Pengembang simulasi interaktif Kalender Surya Jawa 3D, Roda 12 Siklus Mangsa, serta integrasi konsep fisika-astronomi dan klimatologi.
+                    </p>
+                </div>
+
+                <!-- Developer 3: Dio Rahmat Prakoso -->
+                <div class="glass-card glass-card-hover rounded-3xl p-6 text-center flex flex-col items-center border border-sky-500/25">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 text-slate-950 flex items-center justify-center text-2xl font-extrabold shadow-lg mb-4">
+                        DRP
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-2">
+                        Tim Pengembang 3
+                    </span>
+                    <h4 class="text-lg font-extrabold text-white">Dio Rahmat Prakoso</h4>
+                    <p class="text-xs font-semibold text-sky-400 mt-1">Universitas Sultan Ageng Tirtayasa</p>
+                    <div class="w-full h-px bg-slate-800 my-4"></div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Desainer antarmuka media pembelajaran interaktif, struktur navigasi modul belajar, dan simulator evaluasi anomali iklim global.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating Toast Notification (Replaces alert) -->
+    <div id="toast-notif" class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 pointer-events-none bg-slate-900 border border-amber-500/50 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-semibold">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-text">Laporan LKPD berhasil disalin!</span>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-amber-400/40">
+                    <svg viewBox="0 0 200 200" class="w-full h-full" aria-label="Logo Universitas Sultan Ageng Tirtayasa">
+                        <polygon points="100,8 190,74 156,184 44,184 10,74" fill="#111827" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+                        <polygon points="100,14 184,76 152,179 48,179 16,76" fill="#FFFFFF"/>
+                        <polygon points="100,19 179,78 148,174 52,174 21,78" fill="#111827"/>
+                        <polygon points="100,23 175,80 145,170 55,170 25,80" fill="#FACC15"/>
+                        <defs>
+                            <path id="untirtaArcFooter" d="M 38,118 A 66,66 0 1,1 162,118" fill="none"/>
+                        </defs>
+                        <text font-size="11.2" font-weight="800" fill="#111827" letter-spacing="0.6">
+                            <textPath href="#untirtaArcFooter" startOffset="50%" text-anchor="middle">UNIVERSITAS SULTAN AGENG TIRTAYASA</textPath>
+                        </text>
+                        <g fill="#111827">
+                            <path d="M92,50 Q100,42 108,50 L111,56 L89,56 Z"/>
+                            <rect x="85" y="58" width="30" height="4" rx="1"/>
+                            <rect x="81" y="64" width="38" height="5" rx="1"/>
+                            <polygon points="78,71 122,71 116,83 84,83"/>
+                            <rect x="86" y="85" width="28" height="22"/>
+                        </g>
+                        <rect x="89" y="60" width="22" height="1.5" fill="#FFFFFF"/>
+                        <rect x="85" y="66" width="30" height="1.5" fill="#FFFFFF"/>
+                        <path d="M77,142 Q55,112 68,68 Q82,92 80,136 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5"/>
+                        <path d="M123,142 Q145,112 132,68 Q118,92 120,136 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5"/>
+                        <path d="M95,122 L105,122 L107,140 L93,140 Z" fill="#15803D"/>
+                        <path d="M74,122 C66,115 70,102 80,100 C78,88 92,80 100,82 C108,80 122,88 120,100 C130,102 134,115 126,122 Z" fill="#15803D" stroke="#111827" stroke-width="1.5"/>
+                        <path d="M72,143 Q82,138 92,143 T112,143 T128,143" fill="none" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M70,151 Q80,147 90,151" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M72,158 Q81,154 90,158" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M110,151 Q120,147 130,151" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M110,158 Q119,154 128,158" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+                        <polygon points="100,147 105,155 100,163 95,155" fill="#DC2626"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-serif font-bold text-amber-400 text-sm tracking-wider">PRANATA MANGSA • UNIVERSITAS SULTAN AGENG TIRTAYASA</span>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        Pengembang: Elsa Naziatussofa, Permana Sungsang, & Dio Rahmat Prakoso
+                    </p>
+                </div>
+            </div>
+            <div class="text-xs text-slate-500">
+                Media Kontekstual Etno-Sains untuk Literasi Sains Siswa SMA
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // 1. DATA 12 SIKLUS PRANATA MANGSA (LENGKAP DENGAN ANALISIS SAINS)
+        const mangsaData = [
+            {
+                id: 1,
+                roman: "I",
+                name: "KASA",
+                altName: "Kartika",
+                seasonGroup: "Musim Katiga (Kemarau)",
+                color: "#D97706",
+                dates: "22 Juni – 1 Agustus",
+                startMonth: 6, startDay: 22,
+                duration: 41,
+                icon: "fa-leaf",
+                candrasengkala: "\"Sesotya murca ing embanan\" — Permata jatuh dari ikatannya (daun-daun berguguran).",
+                astronomy: "Matahari berada di titik balik utara (23,5° LU / Tropic of Cancer). Angin pasat tenggara dari benua Australia bertiup kering menuju Pulau Jawa, menurunkan kelembapan udara.",
+                biology: "Pohon-pohon menggugurkan daunnya (meranggas) untuk menekan laju transpirasi. Belalang masuk ke dalam tanah, dan burung-burung mulai membuat sarang.",
+                scienceConcept: "<strong>Biologi:</strong> Adaptasi fisiologis tumbuhan (absisi daun) oleh hormon asam absisat.<br><strong>Fisika/Geografi:</strong> Angin Muson Timur & gerak semu tahunan Matahari.",
+                agriculture: "Petani membakar jerami sisa panen, mulai menanam palawija (jagung, kedelai, ketela) yang hemat air, serta memperbaiki pematang sawah.",
+                hots: "Mengapa tanaman jati menggugurkan seluruh daunnya pada Mangsa Kasa, sementara tanaman berdaun jarum tetap hijau? Kaitkan dengan luas permukaan transpirasi!"
+            },
+            {
+                id: 2,
+                roman: "II",
+                name: "KARO",
+                altName: "Pusa",
+                seasonGroup: "Musim Katiga (Kemarau)",
+                color: "#EA580C",
+                dates: "2 Agustus – 24 Agustus",
+                startMonth: 8, startDay: 2,
+                duration: 23,
+                icon: "fa-sun",
+                candrasengkala: "\"Bantala rengka\" — Tanah mulai retak-retak akibat kekeringan.",
+                astronomy: "Matahari mulai bergerak semu dari 23,5° LU menuju khatulistiwa. Siang hari terasa terik menyengat, namun malam hari bersuhu dingin (bediding) karena langit cerah tanpa awan.",
+                biology: "Tanah liat (vertisol) mengalami pengerutan sehingga retak-retak. Pohon randu dan mangga mulai berbunga, sedangkan cacing tanah berestivasi di lapisan dalam.",
+                scienceConcept: "<strong>Fisika:</strong> Radiasi gelombang panjang (inframerah) dari permukaan Bumi lepas ke angkasa tanpa tertahan awan, menyebabkan suhu malam sangat dingin.<br><strong>Kimia Tanah:</strong> Sifat kohesi-adhesi mineral lempung.",
+                agriculture: "Perawatan tanaman palawija di lahan kering serta pemanfaatan sumur pompa untuk irigasi terbatas.",
+                hots: "Jelaskan secara fisika mengapa pada Mangsa Karo (puncak kemarau) suhu udara pada dini hari justru terasa jauh lebih dingin dibandingkan saat musim hujan!"
+            },
+            {
+                id: 3,
+                roman: "III",
+                name: "KATELU",
+                altName: "Manggasri",
+                seasonGroup: "Musim Katiga (Kemarau)",
+                color: "#C2410C",
+                dates: "25 Agustus – 17 September",
+                startMonth: 8, startDay: 25,
+                duration: 24,
+                icon: "fa-seedling",
+                candrasengkala: "\"Suta manut ing bapa\" — Anak menurut pada bapaknya (tanaman merambat mengikuti lanjaran).",
+                astronomy: "Posisi Matahari mendekati garis khatulistiwa (ekuinoks September). Intensitas penyinaran matahari di wilayah tropis mencapai tingkat tinggi.",
+                biology: "Tanaman umbi-umbian (gadung, uwi, gembili) mulai bertunas dan merambat. Sumur-sumur mengalami penurunan debit air tanah secara signifikan.",
+                scienceConcept: "<strong>Biologi:</strong> Gerak tigmotropisme pada tumbuhan merambat & cadangan makanan pada organ modifikasi akar/batang.<br><strong>Hidrologi:</strong> Penurunan muka air tanah (water table).",
+                agriculture: "Panen palawija tahap pertama dan pemanenan umbi-umbian sebagai cadangan pangan menghadapi puncak kemarau.",
+                hots: "Bagaimana struktur anatomi umbi-umbian memungkinkan tumbuhan bertahan hidup melewati defisit air pada Mangsa Katelu?"
+            },
+            {
+                id: 4,
+                roman: "IV",
+                name: "KAPAT",
+                altName: "Sitra",
+                seasonGroup: "Musim Labuh (Pancaroba I)",
+                color: "#0D9488",
+                dates: "18 September – 12 Oktober",
+                startMonth: 9, startDay: 18,
+                duration: 25,
+                icon: "fa-feather",
+                candrasengkala: "\"Waspa kumembeng jroning kalbu\" — Air mata menggenang di dalam kalbu (mata air mulai terisi).",
+                astronomy: "Matahari melintasi khatulistiwa (Ekuinoks 23 September) menuju belahan bumi selatan. Suhu udara mulai menghangat dan tekanan udara di Jawa mulai menurun.",
+                biology: "Buah randu (kapuk) pecah beterbangan, burung-burung pipit dan manyar sibuk membuat sarang, serta ikan-ikan di sungai mulai berpijah (bertelur).",
+                scienceConcept: "<strong>Biologi:</strong> Siklus reproduksi fauna yang dipicu oleh perubahan fotoperiodisme (lama penyinaran) dan kelembapan udara.<br><strong>Meteorologi:</strong> Awal pergeseran angin muson.",
+                agriculture: "Petani mulai memanen kapuk randu, membersihkan lahan sawah (babad), dan menyiapkan benih padi gogo.",
+                hots: "Mengapa banyak spesies burung di Jawa memilih membangun sarang pada Mangsa Kapat menjelang datangnya hujan pertama?"
+            },
+            {
+                id: 5,
+                roman: "V",
+                name: "KALIMA",
+                altName: "Manggakala",
+                seasonGroup: "Musim Labuh (Pancaroba I)",
+                color: "#0891B2",
+                dates: "13 Oktober – 8 November",
+                startMonth: 10, startDay: 13,
+                duration: 27,
+                icon: "fa-cloud-sun-rain",
+                candrasengkala: "\"Pancuran emas sumawur ing jagad\" — Pancuran emas menyirami bumi (hujan pertama turun).",
+                astronomy: "Matahari berada di atas Pulau Jawa (kulminasi utama sekitar Oktober). Pemanasan maksimal memicu konveksi udara kuat dan pembentukan awan Cumulonimbus.",
+                biology: "Pohon asam Jawa mulai menumbuhkan daun muda (sinom), ular keluar dari liang persembunyian, dan laron (rayap bersayap) keluar berterbangan saat senja.",
+                scienceConcept: "<strong>Fisika:</strong> Proses kondensasi uap air akibat arus konveksi termal dan pelepasan kalor laten.<br><strong>Etologi:</strong> Perilaku kawin (nuptial flight) pada koloni rayap.",
+                agriculture: "Petani mulai menyebar benih padi di pesemaian dan memperbaiki saluran air sawah tadah hujan.",
+                hots: "Analisis hubungan antara posisi kulminasi Matahari di atas Pulau Jawa pada bulan Oktober dengan terbentuknya hujan konvektif pada Mangsa Kalima!"
+            },
+            {
+                id: 6,
+                roman: "VI",
+                name: "KANEM",
+                altName: "Naya",
+                seasonGroup: "Musim Labuh (Pancaroba I)",
+                color: "#0284C7",
+                dates: "9 November – 21 Desember",
+                startMonth: 11, startDay: 9,
+                duration: 43,
+                icon: "fa-apple-whole",
+                candrasengkala: "\"Rasa mulya kasucian\" — Kenikmatan mulia yang suci (musim buah-buahan).",
+                astronomy: "Matahari bergerak mendekati titik balik selatan (23,5° LS). Angin Muson Barat dari Samudra Hindia dan Asia mulai dominan membawa massa uap air melimpah.",
+                biology: "Musim panen berbagai buah tropis (mangga, rambutan, durian, manggis). Katak dan bangkong mulai bersahutan di pematang sawah yang tergenang.",
+                scienceConcept: "<strong>Biologi:</strong> Pematangan buah oleh hormon etilen dan rantai makanan ekosistem sawah.<br><strong>Klimatologi:</strong> Dominasi Angin Muson Barat.",
+                agriculture: "Masa pengolahan tanah (membajak sawah/ngluku) dan dimulainya musim tanam padi serentak (tandur).",
+                hots: "Mengapa Mangsa Kanem memiliki durasi terpanjang (43 hari) dalam kalender Pranata Mangsa? Kaitkan dengan kecepatan gerak semu Matahari di dekat titik balik selatan!"
+            },
+            {
+                id: 7,
+                roman: "VII",
+                name: "KAPITU",
+                altName: "Palguna",
+                seasonGroup: "Musim Rendheng (Penghujan)",
+                color: "#2563EB",
+                dates: "22 Desember – 2 Februari",
+                startMonth: 12, startDay: 22,
+                duration: 43,
+                icon: "fa-cloud-showers-heavy",
+                candrasengkala: "\"Wisa kentar ing maruta\" — Racun/penyakit terbawa angin (puncak hujan & angin kencang).",
+                astronomy: "Matahari berada di titik balik selatan (22 Desember). Terjadi perbedaan tekanan udara ekstrem antara benua Asia (dingin) dan Australia (panas), memicu angin barat kencang.",
+                biology: "Curah hujan mencapai puncaknya, sungai-sungai meluap, dan kelembapan tinggi memicu pertumbuhan jamur serta penyebaran penyakit infeksi saluran pernapasan.",
+                scienceConcept: "<strong>Fisika Fluida:</strong> Gradien tekanan atmosfer yang besar menghasilkan kecepatan angin tinggi.<br><strong>Biologi/Kesehatan:</strong> Pertumbuhan mikroorganisme patogen pada kelembapan relatif >85%.",
+                agriculture: "Tanaman padi memasuki fase pertumbuhan vegetatif aktif; petani waspada terhadap banjir dan hama wereng/jamur.",
+                hots: "Bagaimana hubungan antara perbedaan suhu di Benua Asia dan Australia pada bulan Desember terhadap tingginya curah hujan di Jawa pada Mangsa Kapitu?"
+            },
+            {
+                id: 8,
+                roman: "VIII",
+                name: "KAWOLU",
+                altName: "Wisaka",
+                seasonGroup: "Musim Rendheng (Penghujan)",
+                color: "#4F46E5",
+                dates: "3 Februari – 28/29 Februari",
+                startMonth: 2, startDay: 3,
+                duration: 26,
+                icon: "fa-water",
+                candrasengkala: "\"Anjrah jroning kayun\" — Merata di dalam kehendak (padi mulai bunting merata).",
+                astronomy: "Matahari mulai bergerak kembali dari selatan menuju khatulistiwa. Curah hujan masih tinggi namun mulai disertai jeda sinar matahari di pagi hari.",
+                biology: "Tanaman padi memasuki fase generatif awal (bunting/meteng). Uret dan berbagai serangga herbivora berkembang biak di sekitar tanaman budidaya.",
+                scienceConcept: "<strong>Biologi:</strong> Diferensiasi meristem apikal batang menjadi primordia bunga pada tanaman padi (Oryza sativa).<br><strong>Kalender:</strong> Penyesuaian tahun kabisat (26/27 hari).",
+                agriculture: "Pemupukan susulan tanaman padi dan pengendalian gulma serta hama tikus sawah.",
+                hots: "Mengapa pada kalender Pranata Mangsa jumlah hari pada Mangsa Kawolu berubah dari 26 hari menjadi 27 hari setiap 4 tahun sekali?"
+            },
+            {
+                id: 9,
+                roman: "IX",
+                name: "KASANGA",
+                altName: "Jita",
+                seasonGroup: "Musim Rendheng (Penghujan)",
+                color: "#7C3AED",
+                dates: "1 Maret – 25 Maret",
+                startMonth: 3, startDay: 1,
+                duration: 25,
+                icon: "fa-bolt",
+                candrasengkala: "\"Wedharing wacana mulya\" — Terucapnya sabda mulia (suara jangkrik & garengpung bersahutan).",
+                astronomy: "Matahari melintasi khatulistiwa (Ekuinoks 21 Maret) menuju utara. Sirkulasi angin muson mulai melemah, sering terjadi hujan disertai petir di sore hari.",
+                biology: "Bunga padi mulai mekar dan melakukan penyerbukan. Tonggeret (garengpung) dan jangkrik berbunyi nyaring sebagai sinyal berakhirnya musim hujan lebat.",
+                scienceConcept: "<strong>Fisika:</strong> Muatan elektrostatis di dalam awan badai menghasilkan kilat dan guntur.<br><strong>Biologi:</strong> Penyerbukan anemogami (dibantu angin) pada tanaman padi.",
+                agriculture: "Menjaga ketersediaan air macak-macak di sawah agar pengisian bulir padi berlangsung optimal.",
+                hots: "Mengapa hujan pada masa transisi (Mangsa Kasanga) lebih sering disertai petir dibandingkan hujan gerimis merata pada Mangsa Kapitu?"
+            },
+            {
+                id: 10,
+                roman: "X",
+                name: "KADASA",
+                altName: "Srawana",
+                seasonGroup: "Musim Mareng (Pancaroba II)",
+                color: "#059669",
+                dates: "26 Maret – 18 April",
+                startMonth: 3, startDay: 26,
+                duration: 24,
+                icon: "fa-wheat-awn",
+                candrasengkala: "\"Gedhong mineb jroning kalbu\" — Gedung tertutup di dalam kalbu (hewan-hewan mulai bunting).",
+                astronomy: "Matahari bergerak ke belahan bumi utara. Intensitas hujan menurun drastis, langit mulai cerah, dan angin bertiup sepoi-sepoi.",
+                biology: "Bulir padi mulai menguning dan menunduk. Banyak hewan mamalia dan unggas memasuki masa kehamilan atau mengerami telur.",
+                scienceConcept: "<strong>Biologi:</strong> Translokasi hasil fotosintesis (amilum) dari daun menuju bulir biji padi.<br><strong>Ekologi:</strong> Keseimbangan populasi predator alami di sawah.",
+                agriculture: "Persiapan panen raya padi (wiwitan) dan penjagaan sawah dari serangan burung pemakan biji.",
+                hots: "Jelaskan proses fisiologi bagaimana karbohidrat hasil fotosintesis pada daun padi dipindahkan dan disimpan menjadi pati di dalam bulir beras!"
+            },
+            {
+                id: 11,
+                roman: "XI",
+                name: "DESTHA",
+                altName: "Padrawana",
+                seasonGroup: "Musim Mareng (Pancaroba II)",
+                color: "#10B981",
+                dates: "19 April – 11 Mei",
+                startMonth: 4, startDay: 19,
+                duration: 23,
+                icon: "fa-dove",
+                candrasengkala: "\"Sotya sinarawedi\" — Permata yang diasah (masa panen raya & menyuapi anak burung).",
+                astronomy: "Matahari semakin jauh ke utara. Kelembapan udara menurun, cuaca cerah berawan dengan hembusan angin tenggara yang mulai terasa sejuk.",
+                biology: "Induk burung sibuk mencari makan untuk menyuapi anak-anaknya yang baru menetas. Tanaman semusim mulai mengering secara alami.",
+                scienceConcept: "<strong>Ekologi:</strong> Dinamika rantai makanan (burung pemakan serangga membantu mengendalikan hama pascapanen).<br><strong>Klimatologi:</strong> Awal musim kemarau.",
+                agriculture: "Puncak panen raya padi (ani-ani / sabit) dan penjemuran gabah memanfaatkan sinar matahari yang cerah.",
+                hots: "Mengapa penjemuran gabah pada Mangsa Destha sangat efektif menurunkan kadar air biji hingga <14% untuk mencegah jamur?"
+            },
+            {
+                id: 12,
+                roman: "XII",
+                name: "SADHA",
+                altName: "Asuji",
+                seasonGroup: "Musim Mareng (Pancaroba II)",
+                color: "#65A30D",
+                dates: "12 Mei – 21 Juni",
+                startMonth: 5, startDay: 12,
+                duration: 41,
+                icon: "fa-snowflake",
+                candrasengkala: "\"Tirta sah saking sasana\" — Air pergi meninggalkan tempatnya (embun dingin & suhu menurun).",
+                astronomy: "Matahari mendekati titik balik utara (23,5° LU). Pada malam hari muncul rasi bintang <strong>Lintang Waluku (Orion)</strong> di ufuk timur menjelang subuh sebagai pertanda awal siklus baru.",
+                biology: "Suhu udara malam dan pagi hari terasa sangat dingin (muncul embun beku/upas di dataran tinggi seperti Dieng). Penguapan air permukaan berlangsung cepat.",
+                scienceConcept: "<strong>Astronomi:</strong> Munculnya rasi Orion (Lintang Waluku) secara heliakal.<br><strong>Fisika:</strong> Proses pengembunan (kondensasi) dan pembekuan (deposisi) akibat pendinginan radiatif malam hari.",
+                agriculture: "Petani mengistirahatkan tanah sawah (bera), menjemur hasil panen, dan bersiap menyambut siklus Mangsa Kasa.",
+                hots: "Bagaimana fenomena fisika pendinginan radiatif pada Mangsa Sadha dapat memicu terbentuknya 'embun upas' (frost) di dataran tinggi Dieng meski Indonesia berada di daerah tropis?"
+            }
+        ];
+
+        // 2. DATA JEMBATAN ETNO-SAINS KE MATA PELAJARAN SMA
+        const subjectContent = {
+            fisika: {
+                title: "Fisika & Astronomi Posisi",
+                subtitle: "Mekanika Benda Langit, Radiasi Termal, dan Dinamika Fluida Atmosfer",
+                badge: "Kelas X – XII Fase E & F",
+                color: "amber",
+                points: [
+                    {
+                        heading: "Gerak Semu Tahunan Matahari & Deklinasi",
+                        desc: "Penentuan batas awal Mangsa Kasa (22 Juni) dan Mangsa Kapitu (22 Desember) didasarkan secara presisi pada peristiwa Solstis Utara dan Solstis Selatan akibat kemiringan sumbu rotasi Bumi sebesar 23,5° terhadap bidang ekliptika."
+                    },
+                    {
+                        heading: "Pengukuran Bayangan Matahari (Bencet / Gnomon)",
+                        desc: "Masyarakat Jawa menggunakan tongkat tegak (bencet) untuk mengamati perubahan panjang bayangan tengah hari. Prinsip trigonometri sudut elevasi Matahari ini digunakan untuk memverifikasi pergantian mangsa secara empiris."
+                    },
+                    {
+                        heading: "Perpindahan Kalor & Pendinginan Radiatif",
+                        desc: "Fenomena suhu dingin ekstrem pada malam hari di Mangsa Karo dan Sadha (bediding) menjelaskan prinsip radiasi benda hitam: tanpa tutupan awan uap air, radiasi inframerah permukaan Bumi langsung lepas ke atmosfer atas."
+                    }
+                ]
+            },
+            biologi: {
+                title: "Biologi & Ekologi Ekosistem",
+                subtitle: "Fenologi Tumbuhan, Etologi Hewan, dan Keseimbangan Jaring Makanan",
+                badge: "Kelas X – XII Fase E & F",
+                color: "emerald",
+                points: [
+                    {
+                        heading: "Adaptasi Fisiologis & Hormon Tumbuhan",
+                        desc: "Pengguguran daun (absisi) pada Mangsa Kasa dipicu oleh peningkatan hormon asam absisat (ABA) saat potensial air tanah menurun. Sebaliknya, pematangan buah serentak pada Mangsa Kanem melibatkan gas etilen."
+                    },
+                    {
+                        heading: "Etologi & Bioindikator Lingkungan",
+                        desc: "Keluarnya laron pada Mangsa Kalima dan nyanyian tonggeret (garengpung) pada Mangsa Kasanga merupakan respon perilaku hewan (etologi) terhadap perubahan tekanan barometrik dan kelembapan relatif udara."
+                    },
+                    {
+                        heading: "Pengendalian Hama Terpadu Berbasis Ekosistem",
+                        desc: "Penanaman padi serentak pada Mangsa Kanem bertujuan memutus siklus hidup hama wereng dan tikus sawah secara alami tanpa ketergantungan berlebih pada pestisida kimia sintetis."
+                    }
+                ]
+            },
+            geografi: {
+                title: "Geografi & Klimatologi",
+                subtitle: "Sirkulasi Angin Muson, Hidrologi, dan Mitigasi Bencana Hidrometeorologi",
+                badge: "Kelas X – XI Fase E & F",
+                color: "sky",
+                points: [
+                    {
+                        heading: "Dinamika Angin Muson Asia–Australia",
+                        desc: "Pranata Mangsa memetakan peralihan pusat tekanan rendah dan tinggi antara Benua Asia dan Australia, yang mengendalikan arah angin muson barat (basah) dan angin muson timur (kering)."
+                    },
+                    {
+                        heading: "Siklus Hidrologi & Neraca Air Lahan",
+                        desc: "Klasifikasi musim Katiga, Labuh, Rendheng, dan Mareng membantu siswa menganalisis neraca air tanah, debit sungai, serta kerentanan bencana kekeringan maupun banjir bandang di Pulau Jawa."
+                    },
+                    {
+                        heading: "Kearifan Lokal untuk Ketahanan Pangan",
+                        desc: "Pola rotasi tanaman (padi – palawija – bera) dalam Pranata Mangsa merupakan contoh nyata pertanian berkelanjutan yang menyesuaikan kapasitas daya dukung lahan."
+                    }
+                ]
+            },
+            kimia: {
+                title: "Kimia Lingkungan & Pertanian",
+                subtitle: "Siklus Unsur Hara Tanah, Kesuburan Lahan, dan Pengolahan Pascapanen",
+                badge: "Kelas XI – XII Fase F",
+                color: "purple",
+                points: [
+                    {
+                        heading: "Siklus Nitrogen & Pengistirahatan Tanah (Bera)",
+                        desc: "Pada Mangsa Sadha hingga Kasa, tanah sawah diistirahatkan (bera) dan ditanami kacang-kacangan (Leguminosae) yang bersimbiosis dengan bakteri Rhizobium untuk memfiksasi gas N₂ menjadi amonium/nitrat."
+                    },
+                    {
+                        heading: "Kadar Air & Laju Reaksi Biokimia Pascapanen",
+                        desc: "Penjemuran hasil panen di bawah radiasi matahari cerah pada Mangsa Destha menurunkan aktivitas air (Aw), sehingga menghambat reaksi hidrolisis enzimatik dan pertumbuhan kapang penghasil mikotoksin."
+                    },
+                    {
+                        heading: "Mineral Lempung & Kapasitas Tukar Kation",
+                        desc: "Fenomena tanah retak (bantala rengka) pada Mangsa Karo berkaitan dengan sifat kimia mineral montmorilonit pada tanah vertisol yang mengembang saat mengikat molekul H₂O dan menyusut saat dehidrasi."
+                    }
+                ]
+            }
+        };
+
+        // 3. DATA SIMULATOR ANOMALI IKLIM
+        const climateScenarios = {
+            normal: {
+                border: "border-emerald-500/30",
+                badgeBg: "bg-emerald-500/20 text-emerald-300",
+                status: "Siklus Normal (Sesuai Baseline Pranata Mangsa)",
+                atmosphere: "Peralihan angin muson berlangsung teratur. Hujan pertama turun pada Mangsa Kalima (Oktober–November) dan puncak hujan terjadi pada Mangsa Kapitu (Januari).",
+                impact: "Petani dapat memulai tanam padi pada Mangsa Kanem dengan risiko gagal panen rendah. Indikator fenologi flora dan fauna selaras dengan kalender tradisional.",
+                action: "Gunakan kalender Pranata Mangsa sebagai panduan utama penjadwalan tanam dan pemupukan."
+            },
+            elnino: {
+                border: "border-amber-500/40",
+                badgeBg: "bg-amber-500/20 text-amber-300",
+                status: "Anomali El Niño Kuat (Kemarau Panjang)",
+                atmosphere: "Suhu permukaan laut di Pasifik Tengah menghangat, menarik massa awan menjauh dari Indonesia. Awal musim hujan (Mangsa Kalima–Kanem) mundur hingga 1–2 bulan.",
+                impact: "Jika petani memaksakan menanam padi pada Mangsa Kanem hanya berdasarkan tanggal kalender, bibit padi akan mati kekeringan akibat defisit air ekstrem.",
+                action: "Modifikasi kalender tanam: perpanjang masa tanam palawija tahan kering (sorgum, jagung, kedelai) hingga data curah hujan dasarian BMKG terkonfirmasi."
+            },
+            lanina: {
+                border: "border-sky-500/40",
+                badgeBg: "bg-sky-500/20 text-sky-300",
+                status: "Anomali La Niña Kuat (Kemarau Basah)",
+                atmosphere: "Suhu perairan Indonesia menghangat, memicu pembentukan awan hujan terus-menerus bahkan saat Mangsa Katiga (Juli–Agustus) yang seharusnya kering.",
+                impact: "Tanaman palawija (tembakau, cabai, bawang merah) yang ditanam pada Mangsa Kasa–Karo rentan membusuk akibat genangan air dan serangan jamur.",
+                action: "Buat saluran drainase dalam (guludan tinggi) pada lahan palawija dan terapkan pengendalian penyakit jamur sejak dini."
+            }
+        };
+
+        // 4. DATA KUIS LITERASI SAINS (5 SOAL KONTEKSTUAL SMA)
+        const quizQuestions = [
+            {
+                competency: "Menjelaskan Fenomena Ilmiah",
+                stimulus: "Dalam kalender Pranata Mangsa, Mangsa Kasa dimulai tepat pada tanggal 22 Juni dan Mangsa Kapitu dimulai pada tanggal 22 Desember. Kedua tanggal tersebut merupakan titik balik dalam perhitungan siklus iklim tradisional masyarakat Jawa.",
+                question: "Mengapa pembakuan awal Mangsa Kasa dan Mangsa Kapitu ditetapkan pada tanggal 22 Juni dan 22 Desember?",
+                options: [
+                    "Karena pada kedua tanggal tersebut fase Bulan purnama berada pada jarak terdekat dengan Bumi (perigee).",
+                    "Karena pada tanggal tersebut terjadi peristiwa Solstis Utara dan Solstis Selatan akibat kemiringan sumbu rotasi Bumi 23,5°.",
+                    "Karena kecepatan rotasi Bumi melambat secara drastis setiap enam bulan sekali.",
+                    "Karena posisi rasi bintang Orion tepat berada di titik zenit langit Pulau Jawa."
+                ],
+                correct: 1,
+                explanation: "Tepat sekali! Tanggal 21–22 Juni adalah Solstis Utara (Matahari di 23,5° LU) dan 21–22 Desember adalah Solstis Selatan (Matahari di 23,5° LS). Kemiringan sumbu Bumi 23,5° inilah yang memicu pergantian musim secara astronomis."
+            },
+            {
+                competency: "Menjelaskan Fenomena Ilmiah",
+                stimulus: "Pada Mangsa Karo (Agustus), masyarakat Jawa mengenal fenomena 'bediding', yaitu kondisi ketika siang hari terasa sangat panas menyengat, namun pada malam hingga dini hari suhu udara turun drastis hingga terasa sangat dingin.",
+                question: "Penjelasan fisika manakah yang paling tepat untuk menjelaskan fenomena dinginnya malam hari pada Mangsa Karo?",
+                options: [
+                    "Angin Muson Barat membawa massa udara dingin dari kutub utara langsung ke Pulau Jawa.",
+                    "Minimnya tutupan awan pada musim kemarau menyebabkan radiasi gelombang panjang dari Bumi lepas bebas ke atmosfer atas.",
+                    "Terjadi proses kondensasi uap air secara besar-besaran yang menyerap kalor dari permukaan tanah.",
+                    "Jarak Bumi ke Matahari berada pada titik terjauh (aphelion) hanya pada malam hari."
+                ],
+                correct: 1,
+                explanation: "Benar! Uap air dan awan berfungsi memerangkap radiasi inframerah (gelombang panjang) yang dipancarkan Bumi. Saat langit bersih tanpa awan di puncak kemarau, kalor Bumi cepat lepas ke angkasa melalui pendinginan radiatif."
+            },
+            {
+                competency: "Mengevaluasi & Merancang Penyelidikan",
+                stimulus: "Pada Mangsa Kasa, pohon jati (Tectona grandis) dan randu menggugurkan seluruh daunnya ('sesotya murca ing embanan'). Seorang siswa SMA ingin membuktikan bahwa fenomena ini merupakan adaptasi tumbuhan terhadap cekaman kekeringan.",
+                question: "Variabel terikat (dependent variable) yang paling tepat diukur oleh siswa tersebut dalam percobaan laboratorium untuk menguji hipotesisnya adalah...",
+                options: [
+                    "Intensitas cahaya matahari yang diberikan pada tanaman jati.",
+                    "Laju transpirasi (kehilangan air) dan kadar hormon asam absisat (ABA) pada daun.",
+                    "Jenis tanah yang digunakan dalam pot percobaan.",
+                    "Lama waktu penyinaran lampu dalam ruang percobaan."
+                ],
+                correct: 1,
+                explanation: "Bagus! Variabel terikat adalah variabel yang diukur sebagai dampak dari perlakuan. Gugurnya daun (absisi) dikendalikan oleh hormon asam absisat (ABA) untuk menekan laju transpirasi agar tumbuhan tidak mengalami dehidrasi."
+            },
+            {
+                competency: "Menafsirkan Data & Bukti Ilmiah",
+                stimulus: "Data observasi klimatologi di Jawa Tengah menunjukkan bahwa dalam 10 tahun terakhir, hujan lebat sering kali masih turun hingga bulan Juli (Mangsa Kasa), padahal menurut candrasengkala Pranata Mangsa, Mangsa Kasa seharusnya kering.",
+                question: "Kesimpulan ilmiah yang paling objektif mengenai relevansi Pranata Mangsa saat ini berdasarkan data tersebut adalah...",
+                options: [
+                    "Pranata Mangsa sepenuhnya salah karena leluhur Jawa tidak memahami perhitungan astronomi.",
+                    "Sumbu rotasi Bumi telah bergeser sejauh 45 derajat sehingga kalender surya tidak lagi berlaku.",
+                    "Perubahan iklim global dan anomali suhu muka laut (La Niña) menggeser pola cuaca, sehingga Pranata Mangsa perlu dikalibrasi dengan data meteorologi modern.",
+                    "Petani harus tetap menanam tembakau pada bulan Juli tanpa memperhatikan kondisi cuaca aktual."
+                ],
+                correct: 2,
+                explanation: "Luar biasa! Dalam literasi sains, siswa diharapkan mampu mengevaluasi keterbatasan suatu model. Pranata Mangsa tetap akurat secara astronomis, namun dinamika atmosfer global menuntut sinergi antara kearifan lokal dan prakiraan cuaca modern."
+            },
+            {
+                competency: "Menjelaskan Fenomena Ilmiah",
+                stimulus: "Setelah panen raya padi pada Mangsa Destha, petani tradisional Jawa menerapkan masa 'bera' (mengistirahatkan tanah) pada Mangsa Sadha dan menanam tanaman kacang-kacangan (Leguminosae) sebagai tanaman sela.",
+                question: "Bagaimana peran biologis tanaman kacang-kacangan tersebut dalam memulihkan kesuburan tanah sawah secara alami?",
+                options: [
+                    "Akar tanaman kacang-kacangan melepaskan racun alami yang membunuh seluruh mikroorganisme tanah.",
+                    "Bintil akar bersimbiosis dengan bakteri Rhizobium untuk memfiksasi nitrogen bebas (N₂) dari udara menjadi senyawa nitrat yang menyuburkan tanah.",
+                    "Daun tanaman kacang-kacangan menyerap seluruh unsur kalium dan fosfor dari atmosfer.",
+                    "Tanaman kacang-kacangan mengubah tanah liat menjadi tanah berpasir melalui proses fotosintesis."
+                ],
+                correct: 1,
+                explanation: "Sempurna! Simbiosis mutualisme antara tanaman polong-polongan (Leguminosae) dan bakteri Rhizobium mampu mengikat nitrogen atmosfer menjadi bentuk yang dapat diserap oleh tanaman padi pada siklus tanam berikutnya."
+            }
+        ];
+
+        // ==================== STATE MANAGEMENT ====================
+        let currentMangsaIndex = 0;
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let visitedModules = new Set(['beranda']);
+
+        // ==================== MODULE NAVIGATION (SUMBA-PASOLA SPA ARCHITECTURE) ====================
+        function navigateModule(moduleId) {
+            // Hide all module sections
+            document.querySelectorAll('.module-section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+
+            // Show target module
+            const targetSec = document.getElementById(`module-${moduleId}`);
+            if (targetSec) {
+                targetSec.classList.remove('hidden');
+            }
+
+            // Update Desktop Nav Pills
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const activePill = document.getElementById(`nav-${moduleId}`);
+            if (activePill) {
+                activePill.classList.add('active');
+            }
+
+            // Close mobile drawer if open
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu) mobileMenu.classList.add('hidden');
+
+            // Resize 3D Canvas if entering Simulation module
+            if (moduleId === 'simulasi') {
+                setTimeout(() => {
+                    resize3DCanvas();
+                }, 50);
+            }
+
+            // Update Learning Progress Bar
+            visitedModules.add(moduleId);
+            const totalModules = 7;
+            const pct = Math.min(100, Math.round((visitedModules.size / totalModules) * 100));
+            document.getElementById('learning-progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-percent-text').textContent = `${pct}%`;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Sub-Tab Switcher inside Laboratorium Virtual
+        function switchLabTool(toolId) {
+            document.querySelectorAll('.lab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            document.getElementById(`lab-panel-${toolId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.lab-tool-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-slate-950');
+                btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+            });
+            const activeBtn = document.getElementById(`lab-tab-${toolId}`);
+            activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+            activeBtn.classList.add('bg-amber-500', 'text-slate-950');
+
+            if (toolId === '3d') {
+                setTimeout(() => {
+                    resize3DCanvas();
+                }, 50);
+            }
+        }
+
+        // Copy LKPD Report to Clipboard (Using document.execCommand for iframe compatibility)
+        function copyLKPDReport() {
+            const nama = document.getElementById('lkpd-nama').value.trim() || "(Belum diisi)";
+            const kelas = document.getElementById('lkpd-kelas').value.trim() || "(Belum diisi)";
+            const q1 = document.getElementById('lkpd-q1').value.trim() || "(Belum dijawab)";
+            const q2 = document.getElementById('lkpd-q2').value.trim() || "(Belum dijawab)";
+            const q3 = document.getElementById('lkpd-q3').value.trim() || "(Belum dijawab)";
+
+            const reportText = `=== LAPORAN LKPD DIGITAL: PRANATA MANGSA & LITERASI SAINS ===
+Nama / Kelompok : ${nama}
+Kelas / Fase     : ${kelas}
+
+1. Observasi Simulasi Astronomi 3D (Kemiringan Poros 23,5°):
+${q1}
+
+2. Analisis Bioindikator (Ilmu Titen & Faktor Abiotik-Biotik):
+${q2}
+
+3. Evaluasi Kritis Perubahan Iklim (Adaptasi El Niño):
+${q3}
+=============================================================`;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = reportText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            showToast("Laporan LKPD berhasil disalin ke clipboard!");
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-notif');
+            document.getElementById('toast-text').textContent = message;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        function resize3DCanvas() {
+            const container = document.getElementById('three-canvas-container');
+            if (!container || !renderer3D || !camera3D) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (w > 0 && h > 0) {
+                camera3D.aspect = w / h;
+                camera3D.updateProjectionMatrix();
+                renderer3D.setSize(w, h);
+            }
+        }
+
+        function prevMangsa() {
+            const newIdx = (currentMangsaIndex - 1 + 12) % 12;
+            selectMangsa(newIdx);
+        }
+
+        function nextMangsa() {
+            const newIdx = (currentMangsaIndex + 1) % 12;
+            selectMangsa(newIdx);
+        }
+
+        // ==================== INTERACTIVE SVG WHEEL & DETAIL UPDATER ====================
+        function initWheel() {
+            const wheelGroup = document.getElementById('wheel-slices');
+            if (!wheelGroup) return;
+            wheelGroup.innerHTML = '';
+
+            const cx = 250;
+            const cy = 250;
+            const outerR = 228;
+            const innerR = 84;
+            const stepDeg = 360 / 12;
+
+            mangsaData.forEach((item, index) => {
+                // Start from top (-90 deg) clockwise
+                const startDeg = -90 + index * stepDeg;
+                const endDeg = startDeg + stepDeg;
+                const midDeg = startDeg + stepDeg / 2;
+
+                const startRad = (startDeg * Math.PI) / 180;
+                const endRad = (endDeg * Math.PI) / 180;
+                const midRad = (midDeg * Math.PI) / 180;
+
+                const x1Outer = cx + outerR * Math.cos(startRad);
+                const y1Outer = cy + outerR * Math.sin(startRad);
+                const x2Outer = cx + outerR * Math.cos(endRad);
+                const y2Outer = cy + outerR * Math.sin(endRad);
+
+                const x2Inner = cx + innerR * Math.cos(endRad);
+                const y2Inner = cy + innerR * Math.sin(endRad);
+                const x1Inner = cx + innerR * Math.cos(startRad);
+                const y1Inner = cy + innerR * Math.sin(startRad);
+
+                const pathData = [
+                    `M ${x1Outer} ${y1Outer}`,
+                    `A ${outerR} ${outerR} 0 0 1 ${x2Outer} ${y2Outer}`,
+                    `L ${x2Inner} ${y2Inner}`,
+                    `A ${innerR} ${innerR} 0 0 0 ${x1Inner} ${y1Inner}`,
+                    'Z'
+                ].join(' ');
+
+                const sliceGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                sliceGroup.setAttribute('class', 'mangsa-slice');
+                sliceGroup.setAttribute('id', `slice-${index}`);
+                sliceGroup.onclick = () => selectMangsa(index);
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', pathData);
+                path.setAttribute('fill', item.color);
+                path.setAttribute('fill-opacity', '0.78');
+                path.setAttribute('stroke', '#0B1120');
+                path.setAttribute('stroke-width', '2.5');
+                sliceGroup.appendChild(path);
+
+                // Roman Numeral & Name Label on Slice
+                const textR = 160;
+                const tx = cx + textR * Math.cos(midRad);
+                const ty = cy + textR * Math.sin(midRad);
+
+                const labelNum = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                labelNum.setAttribute('x', tx);
+                labelNum.setAttribute('y', ty - 6);
+                labelNum.setAttribute('fill', '#FEF3C7');
+                labelNum.setAttribute('font-size', '11');
+                labelNum.setAttribute('font-weight', 'bold');
+                labelNum.setAttribute('text-anchor', 'middle');
+                labelNum.setAttribute('pointer-events', 'none');
+                labelNum.textContent = item.roman;
+                sliceGroup.appendChild(labelNum);
+
+                const labelName = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                labelName.setAttribute('x', tx);
+                labelName.setAttribute('y', ty + 9);
+                labelName.setAttribute('fill', '#FFFFFF');
+                labelName.setAttribute('font-size', '10.5');
+                labelName.setAttribute('font-weight', 'bold');
+                labelName.setAttribute('text-anchor', 'middle');
+                labelName.setAttribute('pointer-events', 'none');
+                labelName.textContent = item.name;
+                sliceGroup.appendChild(labelName);
+
+                wheelGroup.appendChild(sliceGroup);
+            });
+        }
+
+        function selectMangsa(index) {
+            if (index < 0 || index >= mangsaData.length) return;
+            currentMangsaIndex = index;
+            const item = mangsaData[index];
+
+            // Highlight SVG Wheel Slice
+            document.querySelectorAll('.mangsa-slice').forEach((el, idx) => {
+                const path = el.querySelector('path');
+                if (idx === index) {
+                    el.classList.add('active');
+                    if (path) {
+                        path.setAttribute('fill-opacity', '1');
+                        path.setAttribute('stroke', '#FDE68A');
+                        path.setAttribute('stroke-width', '3.5');
+                    }
+                } else {
+                    el.classList.remove('active');
+                    if (path) {
+                        path.setAttribute('fill-opacity', '0.72');
+                        path.setAttribute('stroke', '#0B1120');
+                        path.setAttribute('stroke-width', '2.5');
+                    }
+                }
+            });
+
+            // Update Center Hub Text
+            const hubNum = document.getElementById('hub-number');
+            const hubName = document.getElementById('hub-name');
+            const hubDur = document.getElementById('hub-duration');
+            if (hubNum) hubNum.textContent = `MANGSA ${item.roman}`;
+            if (hubName) hubName.textContent = item.name;
+            if (hubDur) hubDur.textContent = `${item.duration} Hari`;
+
+            // Update Slider & Label
+            const slider = document.getElementById('mangsa-slider');
+            const sliderLabel = document.getElementById('slider-label');
+            if (slider) slider.value = index;
+            if (sliderLabel) sliderLabel.textContent = `${item.id}. ${item.name} (${item.dates})`;
+
+            // Update Detailed Dashboard
+            const detailBadge = document.getElementById('detail-badge');
+            const detailDates = document.getElementById('detail-dates');
+            const detailTitle = document.getElementById('detail-title');
+            const detailCandra = document.getElementById('detail-candrasengkala');
+            const detailIconBox = document.getElementById('detail-icon-box');
+            const detailAstro = document.getElementById('detail-astronomy');
+            const detailBio = document.getElementById('detail-biology');
+            const detailSci = document.getElementById('detail-science-concept');
+            const detailAgri = document.getElementById('detail-agriculture');
+            const detailHots = document.getElementById('detail-hots');
+
+            if (detailBadge) detailBadge.textContent = item.seasonGroup;
+            if (detailDates) detailDates.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-amber-400"></i> ${item.dates} (${item.duration} Hari)`;
+            if (detailTitle) detailTitle.textContent = `Mangsa ${item.name} (${item.altName})`;
+            if (detailCandra) detailCandra.textContent = item.candrasengkala;
+            if (detailIconBox) detailIconBox.innerHTML = `<i class="fa-solid ${item.icon}"></i>`;
+            if (detailAstro) detailAstro.textContent = item.astronomy;
+            if (detailBio) detailBio.textContent = item.biology;
+            if (detailSci) detailSci.innerHTML = item.scienceConcept;
+            if (detailAgri) detailAgri.textContent = item.agriculture;
+            if (detailHots) detailHots.textContent = item.hots;
+
+            // Sync 3D Solar Calendar
+            if (typeof update3DMangsa === 'function') {
+                update3DMangsa(index);
+            }
+        }
+
+        // Detect Current Date's Mangsa
+        function detectTodayMangsa() {
+            const now = new Date();
+            const m = now.getMonth() + 1; // 1-12
+            const d = now.getDate();
+
+            let foundIdx = 0;
+            if ((m === 6 && d >= 22) || m === 7 || (m === 8 && d === 1)) foundIdx = 0;
+            else if (m === 8 && d >= 2 && d <= 24) foundIdx = 1;
+            else if ((m === 8 && d >= 25) || (m === 9 && d <= 17)) foundIdx = 2;
+            else if ((m === 9 && d >= 18) || (m === 10 && d <= 12)) foundIdx = 3;
+            else if ((m === 10 && d >= 13) || (m === 11 && d <= 8)) foundIdx = 4;
+            else if ((m === 11 && d >= 9) || (m === 12 && d <= 21)) foundIdx = 5;
+            else if ((m === 12 && d >= 22) || m === 1 || (m === 2 && d <= 2)) foundIdx = 6;
+            else if (m === 2 && d >= 3) foundIdx = 7;
+            else if (m === 3 && d >= 1 && d <= 25) foundIdx = 8;
+            else if ((m === 3 && d >= 26) || (m === 4 && d <= 18)) foundIdx = 9;
+            else if ((m === 4 && d >= 19) || (m === 5 && d <= 11)) foundIdx = 10;
+            else if ((m === 5 && d >= 12) || (m === 6 && d <= 21)) foundIdx = 11;
+
+            selectMangsa(foundIdx);
+        }
+
+        // ==================== SUBJECT INTEGRATION TABS ====================
+        function switchSubject(key) {
+            const data = subjectContent[key];
+            
+            // Update Tab Styles
+            document.querySelectorAll('.subject-tab').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-slate-950', 'shadow-lg', 'shadow-amber-500/20');
+                btn.classList.add('bg-slate-900', 'text-slate-300', 'border', 'border-slate-700');
+            });
+            const activeBtn = document.getElementById(`tab-${key}`);
+            activeBtn.classList.remove('bg-slate-900', 'text-slate-300', 'border', 'border-slate-700');
+            activeBtn.classList.add('bg-amber-500', 'text-slate-950', 'shadow-lg', 'shadow-amber-500/20');
+
+            // Render Content
+            const panel = document.getElementById('subject-panel');
+            panel.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800">
+                    <div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-${data.color}-500/20 text-${data.color}-300 border border-${data.color}-500/30">
+                            ${data.badge}
+                        </span>
+                        <h3 class="text-2xl font-extrabold text-white mt-2">${data.title}</h3>
+                        <p class="text-sm text-slate-400 mt-1">${data.subtitle}</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+                    ${data.points.map((pt, i) => `
+                        <div class="bg-slate-900/90 p-5 rounded-2xl border border-slate-800">
+                            <span class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Konsep ${i + 1}</span>
+                            <h4 class="text-base font-bold text-white mt-1 mb-2">${pt.heading}</h4>
+                            <p class="text-sm text-slate-300 leading-relaxed">${pt.desc}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // ==================== CLIMATE ANOMALY SIMULATOR ====================
+        function setClimateScenario(type) {
+            const data = climateScenarios[type];
+
+            document.querySelectorAll('.clim-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-sky-500', 'text-slate-950');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+
+            const activeBtn = document.getElementById(`clim-${type}`);
+            activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+            if (type === 'normal') activeBtn.classList.add('bg-emerald-500', 'text-slate-950');
+            if (type === 'elnino') activeBtn.classList.add('bg-amber-500', 'text-slate-950');
+            if (type === 'lanina') activeBtn.classList.add('bg-sky-500', 'text-slate-950');
+
+            const box = document.getElementById('climate-result-box');
+            box.className = `bg-slate-900/95 rounded-2xl p-5 border ${data.border} space-y-4 transition-all`;
+            box.innerHTML = `
+                <div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${data.badgeBg}">${data.status}</span>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Dinamika Atmosfer:</h4>
+                    <p class="text-sm text-slate-200 mt-1 leading-relaxed">${data.atmosphere}</p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Implikasi Ekologi & Pertanian:</h4>
+                    <p class="text-sm text-slate-200 mt-1 leading-relaxed">${data.impact}</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved"></i> Rekomendasi Adaptasi Sains:
+                    </h4>
+                    <p class="text-xs sm:text-sm text-slate-200 mt-1">${data.action}</p>
+                </div>
+            `;
+        }
+
+        // ==================== SCIENTIFIC LITERACY QUIZ ENGINE ====================
+        function renderQuestion() {
+            quizAnswered = false;
+            const q = quizQuestions[currentQuizIndex];
+
+            document.getElementById('quiz-progress-text').textContent = `Soal ${currentQuizIndex + 1} dari ${quizQuestions.length}`;
+            document.getElementById('quiz-competency-badge').textContent = q.competency;
+            document.getElementById('quiz-score-badge').textContent = `Skor: ${quizScore}`;
+            document.getElementById('quiz-stimulus').innerHTML = `<strong>Konteks Fenomena:</strong> ${q.stimulus}`;
+            document.getElementById('quiz-question').textContent = q.question;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-sm text-slate-200 transition flex items-start gap-3";
+                btn.onclick = () => checkAnswer(idx);
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center font-bold text-xs text-amber-400 shrink-0 mt-0.5">${letters[idx]}</span>
+                    <span class="leading-relaxed">${opt}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizQuestions[currentQuizIndex];
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            const feedbackBox = document.getElementById('quiz-feedback');
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-slate-800');
+                if (idx === q.correct) {
+                    btn.classList.remove('bg-slate-900/90', 'border-slate-700');
+                    btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-white');
+                } else if (idx === selectedIndex && selectedIndex !== q.correct) {
+                    btn.classList.remove('bg-slate-900/90', 'border-slate-700');
+                    btn.classList.add('bg-rose-500/20', 'border-rose-500', 'text-rose-200');
+                }
+            });
+
+            if (selectedIndex === q.correct) {
+                quizScore += 20;
+                document.getElementById('quiz-score-badge').textContent = `Skor: ${quizScore}`;
+                feedbackBox.className = "mt-6 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-sm leading-relaxed";
+                feedbackBox.innerHTML = `<div class="font-bold text-emerald-400 mb-1"><i class="fa-solid fa-circle-check mr-1.5"></i> Analisis Tepat!</div>${q.explanation}`;
+            } else {
+                feedbackBox.className = "mt-6 p-4 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-sm leading-relaxed";
+                feedbackBox.innerHTML = `<div class="font-bold text-rose-400 mb-1"><i class="fa-solid fa-circle-xmark mr-1.5"></i> Kurang Tepat — Mari Telaah Konsep Sainsnya:</div>${q.explanation}`;
+            }
+
+            feedbackBox.classList.remove('hidden');
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.innerHTML = currentQuizIndex < quizQuestions.length - 1 
+                ? `Lanjut ke Soal Berikutnya <i class="fa-solid fa-arrow-right ml-1.5"></i>` 
+                : `Lihat Hasil Akhir <i class="fa-solid fa-flag-checkered ml-1.5"></i>`;
+        }
+
+        function nextQuestion() {
+            if (currentQuizIndex < quizQuestions.length - 1) {
+                currentQuizIndex++;
+                renderQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resultScreen = document.getElementById('quiz-result-screen');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('final-score-text').textContent = `Skor Literasi Sains Kamu: ${quizScore} / 100`;
+            
+            let msg = "";
+            if (quizScore === 100) {
+                msg = "Sempurna! Kamu memiliki tingkat literasi sains yang sangat tinggi dalam menalar fenomena astronomi, fisika atmosfer, dan ekologi di balik kearifan lokal Pranata Mangsa.";
+            } else if (quizScore >= 60) {
+                msg = "Bagus sekali! Kamu sudah memahami sebagian besar keterkaitan antara Pranata Mangsa dan konsep sains SMA. Coba eksplorasi kembali roda 12 mangsa untuk memperdalam detailnya.";
+            } else {
+                msg = "Tetap semangat! Gunakan Laboratorium Virtual Roda 12 Mangsa dan Peta Integrasi Kurikulum di atas untuk memahami hubungan indikator alam dengan konsep sains.";
+            }
+            document.getElementById('final-feedback-text').textContent = msg;
+        }
+
+        function restartQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // ==================== 3D JAVANESE SOLAR CALENDAR (THREE.JS) ====================
+        let scene3D, camera3D, renderer3D;
+        let earthPivot3D, earthMesh3D, earthTiltGroup3D, sunMesh3D, sunGlow3D;
+        let sectorMeshes3D = [];
+        let isAutoOrbit3D = false;
+        let currentEarthAngle3D = 0;
+        let targetEarthAngle3D = 0;
+        let focusOnEarth3D = false;
+
+        // Camera spherical coordinates for smooth mouse/touch orbit
+        let camSpherical = { radius: 26, theta: 0.45, phi: 1.02 };
+        let targetCamSpherical = { radius: 26, theta: 0.45, phi: 1.02 };
+        let isDragging3D = false;
+        let prevPointer3D = { x: 0, y: 0 };
+
+        const declinationLabels = [
+            "Deklinasi Matahari: +23,5° LU (Titik Balik Utara)",
+            "Deklinasi Matahari: +18° LU (Bergerak ke Selatan)",
+            "Deklinasi Matahari: +8° LU (Mendekati Khatulistiwa)",
+            "Deklinasi Matahari: 0° (Ekuinoks September)",
+            "Deklinasi Matahari: -8° LS (Di Atas Pulau Jawa)",
+            "Deklinasi Matahari: -19° LS (Menuju Titik Balik Selatan)",
+            "Deklinasi Matahari: -23,5° LS (Titik Balik Selatan)",
+            "Deklinasi Matahari: -17° LS (Bergerak ke Utara)",
+            "Deklinasi Matahari: 0° (Ekuinoks Maret)",
+            "Deklinasi Matahari: +10° LU (Bergerak ke Utara)",
+            "Deklinasi Matahari: +18° LU (Belahan Bumi Utara)",
+            "Deklinasi Matahari: +22° LU (Mendekati Solstis Utara)"
+        ];
+
+        function createTextSprite3D(text, subtext, colorHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(11, 17, 32, 0.78)';
+            ctx.beginPath();
+            ctx.roundRect(18, 22, 220, 84, 18);
+            ctx.fill();
+
+            ctx.strokeStyle = colorHex;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.fillStyle = '#FDE68A';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(subtext, 128, 56);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 26px serif';
+            ctx.fillText(text, 128, 88);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+            const sprite = new THREE.Sprite(material);
+            sprite.scale.set(3.2, 1.6, 1);
+            return sprite;
+        }
+
+        function createEarthTexture3D() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            // Deep Ocean Gradient
+            const oceanGrad = ctx.createLinearGradient(0, 0, 0, 256);
+            oceanGrad.addColorStop(0, '#0284C7');
+            oceanGrad.addColorStop(0.5, '#0369A1');
+            oceanGrad.addColorStop(1, '#0284C7');
+            ctx.fillStyle = oceanGrad;
+            ctx.fillRect(0, 0, 512, 256);
+
+            // Stylized Continents (Asia, Nusantara/Java, Australia)
+            ctx.fillStyle = '#10B981';
+            // Eurasia
+            ctx.beginPath();
+            ctx.ellipse(310, 68, 95, 36, 0.1, 0, Math.PI * 2);
+            ctx.fill();
+            // Sumatra & Kalimantan & Sulawesi
+            ctx.beginPath();
+            ctx.ellipse(340, 126, 14, 7, 0.6, 0, Math.PI * 2);
+            ctx.ellipse(368, 124, 14, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Java Island (Highlighted)
+            ctx.fillStyle = '#F59E0B';
+            ctx.fillRect(348, 138, 22, 5);
+            // Australia
+            ctx.fillStyle = '#059669';
+            ctx.beginPath();
+            ctx.ellipse(395, 172, 34, 22, -0.1, 0, Math.PI * 2);
+            ctx.fill();
+            // Africa & Americas simplified
+            ctx.fillStyle = '#10B981';
+            ctx.beginPath();
+            ctx.ellipse(245, 125, 28, 45, 0, 0, Math.PI * 2);
+            ctx.ellipse(115, 95, 35, 42, -0.2, 0, Math.PI * 2);
+            ctx.ellipse(140, 175, 24, 40, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Polar Ice Caps
+            ctx.fillStyle = '#F8FAFC';
+            ctx.fillRect(0, 0, 512, 16);
+            ctx.fillRect(0, 240, 512, 16);
+
+            // Equator Line
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, 128);
+            ctx.lineTo(512, 128);
+            ctx.stroke();
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function init3DSolarCalendar() {
+            const container = document.getElementById('three-canvas-container');
+            if (!container || typeof THREE === 'undefined') return;
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Scene & Camera
+            scene3D = new THREE.Scene();
+            scene3D.fog = new THREE.FogExp2(0x040814, 0.011);
+
+            camera3D = new THREE.PerspectiveCamera(45, width / height, 0.1, 200);
+
+            renderer3D = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer3D.setSize(width, height);
+            renderer3D.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer3D.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x334155, 1.3);
+            scene3D.add(ambientLight);
+
+            const sunPointLight = new THREE.PointLight(0xFDE68A, 2.8, 65);
+            sunPointLight.position.set(0, 0, 0);
+            scene3D.add(sunPointLight);
+
+            // Starfield Background
+            const starGeo = new THREE.BufferGeometry();
+            const starCount = 1200;
+            const starPositions = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount * 3; i++) {
+                starPositions[i] = (Math.random() - 0.5) * 140;
+            }
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+            const starMat = new THREE.PointsMaterial({ color: 0xFEF3C7, size: 0.25, transparent: true, opacity: 0.8 });
+            const starField = new THREE.Points(starGeo, starMat);
+            scene3D.add(starField);
+
+            // Constellation: Lintang Waluku (Orion) on the outer celestial sphere
+            const orionGroup = new THREE.Group();
+            const orionStars = [
+                new THREE.Vector3(-22, 6, -16),  // Betelgeuse
+                new THREE.Vector3(-19, 6.5, -19), // Bellatrix
+                new THREE.Vector3(-20.5, 4.2, -17.5), // Alnitak (Sabuk Waluku 1)
+                new THREE.Vector3(-20.8, 4.0, -18.2), // Alnilam (Sabuk Waluku 2)
+                new THREE.Vector3(-21.1, 3.8, -18.9), // Mintaka (Sabuk Waluku 3)
+                new THREE.Vector3(-22.5, 1.5, -16.5), // Saiph
+                new THREE.Vector3(-19.2, 1.2, -19.5)  // Rigel
+            ];
+            const orionMat = new THREE.MeshBasicMaterial({ color: 0xBAE6FD });
+            orionStars.forEach(pos => {
+                const sMesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), orionMat);
+                sMesh.position.copy(pos);
+                orionGroup.add(sMesh);
+            });
+            const orionLineGeo = new THREE.BufferGeometry().setFromPoints([
+                orionStars[0], orionStars[2], orionStars[5],
+                orionStars[2], orionStars[3], orionStars[4],
+                orionStars[1], orionStars[4], orionStars[6]
+            ]);
+            const orionLine = new THREE.Line(orionLineGeo, new THREE.LineBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.55 }));
+            orionGroup.add(orionLine);
+            const walukuLabel = createTextSprite3D("LINTANG WALUKU", "Rasi Orion", "#38BDF8");
+            walukuLabel.position.set(-20.8, 8.5, -18);
+            orionGroup.add(walukuLabel);
+            scene3D.add(orionGroup);
+
+            // Central Sun Mesh + Corona Glow
+            const sunGeo = new THREE.SphereGeometry(2.1, 32, 32);
+            const sunMat = new THREE.MeshBasicMaterial({ color: 0xFBBF24 });
+            sunMesh3D = new THREE.Mesh(sunGeo, sunMat);
+            scene3D.add(sunMesh3D);
+
+            const glowGeo = new THREE.SphereGeometry(2.75, 32, 32);
+            const glowMat = new THREE.MeshBasicMaterial({ color: 0xF59E0B, transparent: true, opacity: 0.25 });
+            sunGlow3D = new THREE.Mesh(glowGeo, glowMat);
+            scene3D.add(sunGlow3D);
+
+            // Ecliptic Orbit Ring (Radius = 11)
+            const orbitRadius = 11;
+            const orbitCurve = new THREE.EllipseCurve(0, 0, orbitRadius, orbitRadius, 0, Math.PI * 2, false, 0);
+            const orbitPoints = orbitCurve.getPoints(128).map(p => new THREE.Vector3(p.x, 0, p.y));
+            const orbitGeo = new THREE.BufferGeometry().setFromPoints(orbitPoints);
+            const orbitLine = new THREE.Line(orbitGeo, new THREE.LineBasicMaterial({ color: 0xF59E0B, transparent: true, opacity: 0.6 }));
+            scene3D.add(orbitLine);
+
+            // 12 Pranata Mangsa 3D Ring Sectors + Floating Labels
+            const innerRingR = 12.2;
+            const outerRingR = 14.5;
+            const stepRad = (Math.PI * 2) / 12;
+
+            mangsaData.forEach((item, idx) => {
+                const startA = idx * stepRad;
+                const endA = (idx + 1) * stepRad - 0.025;
+                const midA = (idx + 0.5) * stepRad;
+
+                const shape = new THREE.Shape();
+                shape.absarc(0, 0, outerRingR, startA, endA, false);
+                shape.absarc(0, 0, innerRingR, endA, startA, true);
+                shape.closePath();
+
+                const segGeo = new THREE.ShapeGeometry(shape, 24);
+                segGeo.rotateX(Math.PI / 2);
+
+                const segMat = new THREE.MeshBasicMaterial({
+                    color: new THREE.Color(item.color),
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: idx === 0 ? 0.92 : 0.35
+                });
+
+                const segMesh = new THREE.Mesh(segGeo, segMat);
+                segMesh.position.y = -0.15;
+                scene3D.add(segMesh);
+                sectorMeshes3D.push(segMesh);
+
+                // Floating Label Sprite
+                const labelR = 15.8;
+                const sprite = createTextSprite3D(item.name, `Mangsa ${item.roman}`, item.color);
+                sprite.position.set(
+                    Math.cos(midA) * labelR,
+                    0.85,
+                    Math.sin(midA) * labelR
+                );
+                scene3D.add(sprite);
+            });
+
+            // Earth System with 23.5° Axial Tilt
+            earthPivot3D = new THREE.Group();
+            scene3D.add(earthPivot3D);
+
+            earthTiltGroup3D = new THREE.Group();
+            earthTiltGroup3D.position.set(orbitRadius, 0, 0);
+            // Constant axial tilt of 23.5 degrees in inertial space
+            earthTiltGroup3D.rotation.z = (23.5 * Math.PI) / 180;
+            earthPivot3D.add(earthTiltGroup3D);
+
+            // Earth Sphere
+            const earthGeo = new THREE.SphereGeometry(1.05, 32, 32);
+            const earthMat = new THREE.MeshStandardMaterial({
+                map: createEarthTexture3D(),
+                roughness: 0.65,
+                metalness: 0.1
+            });
+            earthMesh3D = new THREE.Mesh(earthGeo, earthMat);
+            earthTiltGroup3D.add(earthMesh3D);
+
+            // Earth Rotation Axis Rod (North - South Pole)
+            const axisGeo = new THREE.CylinderGeometry(0.04, 0.04, 3.2, 8);
+            const axisMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8 });
+            const axisMesh = new THREE.Mesh(axisGeo, axisMat);
+            earthTiltGroup3D.add(axisMesh);
+
+            // Earth Equator Ring
+            const eqRingGeo = new THREE.RingGeometry(1.18, 1.25, 48);
+            eqRingGeo.rotateX(Math.PI / 2);
+            const eqRingMat = new THREE.MeshBasicMaterial({ color: 0xF43F5E, side: THREE.DoubleSide });
+            const eqRing = new THREE.Mesh(eqRingGeo, eqRingMat);
+            earthTiltGroup3D.add(eqRing);
+
+            // Mouse & Touch Orbit Controls
+            const domElem = renderer3D.domElement;
+
+            domElem.addEventListener('mousedown', (e) => {
+                isDragging3D = true;
+                prevPointer3D = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging3D = false;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging3D) return;
+                const dx = e.clientX - prevPointer3D.x;
+                const dy = e.clientY - prevPointer3D.y;
+                targetCamSpherical.theta -= dx * 0.007;
+                targetCamSpherical.phi = Math.max(0.25, Math.min(Math.PI / 2 - 0.08, targetCamSpherical.phi - dy * 0.007));
+                prevPointer3D = { x: e.clientX, y: e.clientY };
+            });
+
+            domElem.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                targetCamSpherical.radius = Math.max(11, Math.min(40, targetCamSpherical.radius + e.deltaY * 0.015));
+            }, { passive: false });
+
+            // Touch Support
+            domElem.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging3D = true;
+                    prevPointer3D = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+
+            domElem.addEventListener('touchend', () => {
+                isDragging3D = false;
+            });
+
+            domElem.addEventListener('touchmove', (e) => {
+                if (!isDragging3D || e.touches.length !== 1) return;
+                const dx = e.touches[0].clientX - prevPointer3D.x;
+                const dy = e.touches[0].clientY - prevPointer3D.y;
+                targetCamSpherical.theta -= dx * 0.009;
+                targetCamSpherical.phi = Math.max(0.25, Math.min(Math.PI / 2 - 0.08, targetCamSpherical.phi - dy * 0.009));
+                prevPointer3D = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+
+            // Responsive Resize Handler
+            window.addEventListener('resize', () => {
+                resize3DCanvas();
+            });
+
+            update3DMangsa(currentMangsaIndex);
+        }
+
+        function update3DMangsa(index) {
+            const data = mangsaData[index];
+            if (!data) return;
+
+            // Update 3D HUD Overlay
+            const hudSeason = document.getElementById('hud-3d-season');
+            const hudTitle = document.getElementById('hud-3d-title');
+            const hudDates = document.getElementById('hud-3d-dates');
+            const hudDec = document.getElementById('hud-3d-declination');
+
+            if (hudSeason) hudSeason.textContent = data.seasonGroup;
+            if (hudTitle) hudTitle.textContent = `Mangsa ${data.roman}: ${data.name}`;
+            if (hudDates) hudDates.textContent = `${data.dates} (${data.duration} Hari)`;
+            if (hudDec) hudDec.textContent = declinationLabels[index];
+
+            // Highlight active sector in 3D ring
+            sectorMeshes3D.forEach((mesh, idx) => {
+                mesh.material.opacity = idx === index ? 0.95 : 0.3;
+            });
+
+            // Calculate target orbital angle for Earth (aligned with center of sector)
+            const stepRad = (Math.PI * 2) / 12;
+            const desiredAngle = -((index + 0.5) * stepRad);
+
+            // Shortest angular interpolation
+            let diff = desiredAngle - currentEarthAngle3D;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            targetEarthAngle3D = currentEarthAngle3D + diff;
+        }
+
+        function toggleAutoOrbit() {
+            isAutoOrbit3D = !isAutoOrbit3D;
+            const icon = document.getElementById('icon-3d-orbit');
+            const text = document.getElementById('text-3d-orbit');
+            if (isAutoOrbit3D) {
+                icon.className = 'fa-solid fa-pause';
+                text.textContent = 'Jeda Revolusi';
+            } else {
+                icon.className = 'fa-solid fa-play';
+                text.textContent = 'Putar Revolusi Otomatis';
+            }
+        }
+
+        function set3DCameraPreset(mode) {
+            focusOnEarth3D = false;
+            if (mode === 'top') {
+                targetCamSpherical = { radius: 29, theta: 0, phi: 0.22 };
+            } else if (mode === 'oblique') {
+                targetCamSpherical = { radius: 26, theta: 0.45, phi: 1.02 };
+            } else if (mode === 'earth') {
+                focusOnEarth3D = true;
+                targetCamSpherical = { radius: 8.5, theta: 0.5, phi: 1.15 };
+            }
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            if (!renderer3D || !scene3D || !camera3D) return;
+
+            // Sun pulsing glow & Earth self-rotation
+            const t = Date.now() * 0.002;
+            if (sunGlow3D) {
+                const s = 1 + Math.sin(t) * 0.04;
+                sunGlow3D.scale.set(s, s, s);
+            }
+            if (earthMesh3D) {
+                earthMesh3D.rotation.y += 0.025;
+            }
+
+            // Earth revolution along orbit
+            if (isAutoOrbit3D) {
+                currentEarthAngle3D -= 0.005;
+                targetEarthAngle3D = currentEarthAngle3D;
+
+                // Automatically sync active Mangsa while revolving
+                const normAngle = ((-currentEarthAngle3D) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+                const autoIdx = Math.floor((normAngle / (Math.PI * 2)) * 12) % 12;
+                if (autoIdx !== currentMangsaIndex) {
+                    selectMangsa(autoIdx);
+                }
+            } else {
+                currentEarthAngle3D += (targetEarthAngle3D - currentEarthAngle3D) * 0.08;
+            }
+
+            if (earthPivot3D && earthTiltGroup3D) {
+                earthPivot3D.rotation.y = currentEarthAngle3D;
+                // Keep axial tilt pointing toward constant celestial north
+                earthTiltGroup3D.rotation.y = -currentEarthAngle3D;
+            }
+
+            // Smooth camera spherical interpolation
+            camSpherical.radius += (targetCamSpherical.radius - camSpherical.radius) * 0.08;
+            camSpherical.theta += (targetCamSpherical.theta - camSpherical.theta) * 0.08;
+            camSpherical.phi += (targetCamSpherical.phi - camSpherical.phi) * 0.08;
+
+            const targetPoint = new THREE.Vector3(0, 0, 0);
+            if (focusOnEarth3D && earthTiltGroup3D) {
+                earthTiltGroup3D.getWorldPosition(targetPoint);
+            }
+
+            camera3D.position.x = targetPoint.x + camSpherical.radius * Math.sin(camSpherical.phi) * Math.sin(camSpherical.theta);
+            camera3D.position.y = targetPoint.y + camSpherical.radius * Math.cos(camSpherical.phi);
+            camera3D.position.z = targetPoint.z + camSpherical.radius * Math.sin(camSpherical.phi) * Math.cos(camSpherical.theta);
+            camera3D.lookAt(targetPoint);
+
+            renderer3D.render(scene3D, camera3D);
+        }
+
+        // ==================== EVENT LISTENERS & ONLOAD ====================
+        window.onload = function() {
+            initWheel();
+            selectMangsa(0);
+            switchSubject('fisika');
+            setClimateScenario('normal');
+            renderQuestion();
+
+            // Initialize 3D Solar Calendar and start animation loop
+            init3DSolarCalendar();
+            animate3D();
+
+            // Range Slider listener
+            const slider = document.getElementById('mangsa-slider');
+            slider.addEventListener('input', (e) => {
+                selectMangsa(parseInt(e.target.value, 10));
+            });
+
+            // Mobile Menu Toggle
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        };
+    </script>
+</body>
+</html>
